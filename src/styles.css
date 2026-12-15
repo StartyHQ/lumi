@@ -1,0 +1,342 @@
+@import 'tailwindcss' source('.');
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/google-sans-flex';
+@import 'streamdown/styles.css';
+@source '../node_modules/streamdown/dist/*.js';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * The app's design system, in shadcn's shape. :root holds every colour and the radius; .dark holds the same
+ * names with dark values, only when the app has dark mode; @theme inline holds the fonts and the names the
+ * Tailwind classes use. The owner can change all of it from Starty's design settings, so the rest of the app
+ * takes colours, fonts, radii and shadows only from here. A token you add gets a comment on its line saying
+ * what it styles (AGENTS.md, "Design system").
+ */
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-display: var(--font-heading);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --font-sans: 'Google Sans Flex Variable', sans-serif;
+  --animate-reveal: reveal var(--reveal-duration) var(--ease-reveal) both; /* How a section arrives as its page opens */
+  --animate-change: change var(--change-duration) var(--ease-reveal) both; /* How a part arrives after a click */
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.168 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.168 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.168 0 0);
+  --primary: oklch(0.168 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.976 0 0);
+  --secondary-foreground: oklch(0.168 0 0);
+  --muted: oklch(0.976 0 0);
+  --muted-foreground: oklch(0.168 0 0 / 60%);
+  --accent: oklch(0.946 0 0);
+  --accent-foreground: oklch(0.168 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.946 0 0);
+  --input: oklch(0.907 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.75rem;
+  --button-radius: 9999px; /* Corners of buttons: 9999px for pills, or a step of --radius */
+  --sidebar: oklch(0.976 0 0);
+  --sidebar-foreground: oklch(0.168 0 0);
+  --sidebar-primary: oklch(0.168 0 0);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(1 0 0);
+  --sidebar-accent-foreground: oklch(0.168 0 0);
+  --sidebar-border: oklch(0.946 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --reveal-duration: 0.7s; /* How long a section takes to arrive */
+  --reveal-distance: 1rem; /* How far a section rises as it arrives */
+  --ease-reveal: cubic-bezier(
+    0.22,
+    1,
+    0.36,
+    1
+  ); /* The easing of arrivals: fast, then settling */
+  --change-duration: 0.2s; /* How fast the app answers a click: page changes, steps, new rows */
+  --open-duration: 0.26s; /* How long a dialog, menu or side panel takes to open */
+  --ease-open: cubic-bezier(0.22, 1, 0.36, 1); /* The easing of openings */
+  --open-scale: 0.98; /* The size an opening starts from: 1 for none */
+  --open-shift: 0.75rem; /* How far a dialog rises as it opens */
+  --open-blur: 0px; /* How soft an opening starts: 0px for sharp */
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+  }
+}
+
+@keyframes app-starting {
+  from {
+    opacity: 0.25;
+  }
+}
+
+@keyframes change {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--reveal-distance) / 4));
+  }
+}
+
+@keyframes pending {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* Text that is still being worked on (Writing…, a running step): a light sweeps across it in the app's own colours. */
+@utility shimmer {
+  background: linear-gradient(
+      90deg,
+      var(--muted-foreground) 40%,
+      var(--foreground) 50%,
+      var(--muted-foreground) 60%
+    )
+    0 0 / 250% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* A dialog, menu, sheet or panel opening and closing in the app's opening style (the --open-* tokens) from its transform origin; closing is quicker, reduced motion only fades. */
+@utility open-style {
+  transition-property: opacity, scale, transform, translate, filter;
+  transition-duration: var(--open-duration);
+  transition-timing-function: var(--ease-open);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+  &[data-ending-style] {
+    transition-duration: calc(var(--open-duration) * 0.6);
+    transition-timing-function: ease-out;
+  }
+  @starting-style {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-starting-style],
+    &[data-ending-style] {
+      scale: var(--open-scale);
+      filter: blur(var(--open-blur));
+    }
+    @starting-style {
+      scale: var(--open-scale);
+      filter: blur(var(--open-blur));
+    }
+  }
+}
+
+/* A dialog also rising by --open-shift as it opens. */
+@utility open-rise {
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: translateY(var(--open-shift));
+    }
+  }
+}
+
+/* The file viewer docking beside a chat: the thread makes room as it opens and takes it back as it closes. */
+@utility animate-dock {
+  animation: dock var(--open-duration) var(--ease-reveal) both;
+}
+
+@utility animate-undock {
+  animation: undock calc(var(--open-duration) * 0.6) ease-out both;
+}
+
+@keyframes dock {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes undock {
+  to {
+    width: 0;
+    opacity: 0;
+  }
+}
+
+/* A section that arrives as it scrolls into view. Without scroll timelines it just shows. */
+@utility reveal-in-view {
+  animation: reveal linear both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 60%;
+}
+
+/* A Marquee row sliding by: its pass time, direction and pause come from the Marquee. */
+@utility animate-marquee {
+  animation: marquee var(--marquee-duration, 40s) linear infinite
+    var(--marquee-direction, normal) var(--marquee-state, running);
+}
+
+/* TypedText's blinking caret. */
+@utility animate-caret {
+  animation: caret 1s steps(1) infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-100% - var(--marquee-gap)));
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes scroll-grow {
+  from {
+    clip-path: inset(var(--grow-inset, 14% 22%) round calc(var(--radius) * 3));
+  }
+  to {
+    clip-path: inset(0 round 0);
+  }
+}
+
+@keyframes scroll-part {
+  to {
+    opacity: 0;
+    transform: translate(var(--part-x, 0), var(--part-y, -4rem)) scale(0.9);
+  }
+}
+
+/* A picture or video that opens from inset to its full size as it scrolls in. Still for reduced motion or without scroll timelines. */
+@utility scroll-grow {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: scroll-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 50%;
+    }
+  }
+}
+
+/* A piece around the opening that drifts by --part-x and --part-y and fades as the page scrolls on. Still for reduced motion or without scroll timelines. */
+@utility scroll-part {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: scroll-part linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  /* Until the app's code has loaded (html[data-hydrated]) buttons can't work, so they show it. */
+  html:not([data-hydrated])
+    :is(button, [role='button'], input[type='submit'], input[type='button']) {
+    cursor: progress;
+    opacity: 0.6;
+  }
+  html:not([data-hydrated]) body::before {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    height: 2px;
+    content: '';
+    background: var(--primary);
+    animation: app-starting 0.8s ease-in-out infinite alternate;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--change-duration);
+    animation-timing-function: var(--ease-reveal);
+  }
+  /* The loading bar stays live through the page cross-fade instead of fading with the old page. */
+  ::view-transition-old(route-progress) {
+    display: none;
+  }
+  ::view-transition-group(route-progress),
+  ::view-transition-new(route-progress) {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-hydrated]) body::before {
+      animation: none;
+    }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*),
+    [data-sd-animate],
+    [data-sd-animate-marker]::marker {
+      animation: none !important;
+    }
+  }
+}

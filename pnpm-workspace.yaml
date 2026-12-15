@@ -1,0 +1,11 @@
+engineStrict: true
+savePrefix: ''
+onlyBuiltDependencies:
+  - esbuild
+  - workerd
+peerDependencyRules:
+  allowedVersions:
+    eslint-plugin-jsx-a11y>eslint: '10'
+# The library makes a random id as it loads, which Cloudflare Workers refuse: every server render failed.
+patchedDependencies:
+  '@neondatabase/auth@0.7.0-beta': patches/@neondatabase__auth@0.7.0-beta.patch

@@ -1,0 +1,14 @@
+diff --git a/dist/adapter-core-N_pQf5vS.mjs b/dist/adapter-core-N_pQf5vS.mjs
+index 17143fa755d25a1c4395f9c91dde3d0fa8d38813..4a6448700b7ba27d3c004b5295fcdef1bf087930 100644
+--- a/dist/adapter-core-N_pQf5vS.mjs
++++ b/dist/adapter-core-N_pQf5vS.mjs
+@@ -376,7 +376,8 @@ const anonymousTokenClient = () => {
+ 
+ //#endregion
+ //#region src/core/better-auth-methods.ts
+-const CURRENT_TAB_CLIENT_ID = crypto.randomUUID();
++// Starty: Cloudflare Workers refuse random values while a module loads, and the id only tags messages between tabs.
++const CURRENT_TAB_CLIENT_ID = (() => { try { return crypto.randomUUID(); } catch { return "server"; } })();
+ const BETTER_AUTH_METHODS_IN_FLIGHT_REQUESTS = new InFlightRequestManager();
+ const BETTER_AUTH_METHODS_CACHE = new SessionCacheManager();
+ const BETTER_AUTH_ANONYMOUS_TOKEN_CACHE = new AnonymousTokenCacheManager();

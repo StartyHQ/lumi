@@ -1,0 +1,31 @@
+# dependencies
+node_modules
+
+# build and deploy output
+dist
+.tanstack
+.wrangler
+
+# local env files
+.env
+.env*.local
+.dev.vars*
+
+# typescript and lint caches
+*.tsbuildinfo
+.eslintcache
+
+# logs
+*.log
+
+# keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# misc
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
