@@ -9,6 +9,7 @@ import {
 import { MotionConfig } from 'motion/react';
 import { useEffect, type ReactNode } from 'react';
 import { PrivacyBanner } from '@/components/privacy-choices';
+import { SupportChat } from '@/components/support-chat';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -106,6 +107,7 @@ function RootLayout() {
       <TooltipProvider>
         <Toaster>
           <Outlet />
+          <SupportChat title="Lumi support" signInHref="/sign-in" />
           <PrivacyBanner />
         </Toaster>
       </TooltipProvider>

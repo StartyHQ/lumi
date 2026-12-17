@@ -26,6 +26,8 @@ import { Route as CheckoutSuccessRouteImport } from './routes/checkout/success';
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$';
 import { Route as ApiLicenseValidateRouteImport } from './routes/api/license/validate';
 import { Route as ApiPaymentsWebhookRouteImport } from './routes/api/payments/webhook';
+import { Route as ApiSupportSplatRouteImport } from './routes/api/support/$';
+import { Route as ApiSupportContextRouteImport } from './routes/api/support/context';
 import { Route as ApiStartyContactsSyncRouteImport } from './routes/api/starty/contacts/sync';
 import { Route as ApiStartyJobsNameRouteImport } from './routes/api/starty/jobs/$name';
 
@@ -114,6 +116,16 @@ const ApiPaymentsWebhookRoute = ApiPaymentsWebhookRouteImport.update({
   path: '/api/payments/webhook',
   getParentRoute: () => rootRouteImport,
 } as any);
+const ApiSupportSplatRoute = ApiSupportSplatRouteImport.update({
+  id: '/api/support/$',
+  path: '/api/support/$',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ApiSupportContextRoute = ApiSupportContextRouteImport.update({
+  id: '/api/support/context',
+  path: '/api/support/context',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const ApiStartyContactsSyncRoute = ApiStartyContactsSyncRouteImport.update({
   id: '/api/starty/contacts/sync',
   path: '/api/starty/contacts/sync',
@@ -143,6 +155,8 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute;
   '/api/license/validate': typeof ApiLicenseValidateRoute;
   '/api/payments/webhook': typeof ApiPaymentsWebhookRoute;
+  '/api/support/$': typeof ApiSupportSplatRoute;
+  '/api/support/context': typeof ApiSupportContextRoute;
   '/api/starty/contacts/sync': typeof ApiStartyContactsSyncRoute;
   '/api/starty/jobs/$name': typeof ApiStartyJobsNameRoute;
 }
@@ -164,6 +178,8 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute;
   '/api/license/validate': typeof ApiLicenseValidateRoute;
   '/api/payments/webhook': typeof ApiPaymentsWebhookRoute;
+  '/api/support/$': typeof ApiSupportSplatRoute;
+  '/api/support/context': typeof ApiSupportContextRoute;
   '/api/starty/contacts/sync': typeof ApiStartyContactsSyncRoute;
   '/api/starty/jobs/$name': typeof ApiStartyJobsNameRoute;
 }
@@ -186,6 +202,8 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute;
   '/api/license/validate': typeof ApiLicenseValidateRoute;
   '/api/payments/webhook': typeof ApiPaymentsWebhookRoute;
+  '/api/support/$': typeof ApiSupportSplatRoute;
+  '/api/support/context': typeof ApiSupportContextRoute;
   '/api/starty/contacts/sync': typeof ApiStartyContactsSyncRoute;
   '/api/starty/jobs/$name': typeof ApiStartyJobsNameRoute;
 }
@@ -209,6 +227,8 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/license/validate'
     | '/api/payments/webhook'
+    | '/api/support/$'
+    | '/api/support/context'
     | '/api/starty/contacts/sync'
     | '/api/starty/jobs/$name';
   fileRoutesByTo: FileRoutesByTo;
@@ -230,6 +250,8 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/license/validate'
     | '/api/payments/webhook'
+    | '/api/support/$'
+    | '/api/support/context'
     | '/api/starty/contacts/sync'
     | '/api/starty/jobs/$name';
   id:
@@ -251,6 +273,8 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/license/validate'
     | '/api/payments/webhook'
+    | '/api/support/$'
+    | '/api/support/context'
     | '/api/starty/contacts/sync'
     | '/api/starty/jobs/$name';
   fileRoutesById: FileRoutesById;
@@ -273,6 +297,8 @@ export interface RootRouteChildren {
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute;
   ApiLicenseValidateRoute: typeof ApiLicenseValidateRoute;
   ApiPaymentsWebhookRoute: typeof ApiPaymentsWebhookRoute;
+  ApiSupportSplatRoute: typeof ApiSupportSplatRoute;
+  ApiSupportContextRoute: typeof ApiSupportContextRoute;
   ApiStartyContactsSyncRoute: typeof ApiStartyContactsSyncRoute;
   ApiStartyJobsNameRoute: typeof ApiStartyJobsNameRoute;
 }
@@ -398,6 +424,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPaymentsWebhookRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/api/support/$': {
+      id: '/api/support/$';
+      path: '/api/support/$';
+      fullPath: '/api/support/$';
+      preLoaderRoute: typeof ApiSupportSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/api/support/context': {
+      id: '/api/support/context';
+      path: '/api/support/context';
+      fullPath: '/api/support/context';
+      preLoaderRoute: typeof ApiSupportContextRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/api/starty/contacts/sync': {
       id: '/api/starty/contacts/sync';
       path: '/api/starty/contacts/sync';
@@ -433,6 +473,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiLicenseValidateRoute: ApiLicenseValidateRoute,
   ApiPaymentsWebhookRoute: ApiPaymentsWebhookRoute,
+  ApiSupportSplatRoute: ApiSupportSplatRoute,
+  ApiSupportContextRoute: ApiSupportContextRoute,
   ApiStartyContactsSyncRoute: ApiStartyContactsSyncRoute,
   ApiStartyJobsNameRoute: ApiStartyJobsNameRoute,
 };

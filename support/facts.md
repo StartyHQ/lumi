@@ -22,4 +22,6 @@ To activate on Windows, select Copy key next to an active license in My licenses
 
 ## Contact
 
+Open the Lumi support bubble on any page to ask about pricing, trials, or activating a license. Sign in with the account that claimed the trial or bought the license if you need help checking its status.
+
 Signed-in customers can use License support (/support) for trial, lifetime license and activation key questions. Return to My requests on that page to read private replies. Do not include a full key, password or card details.
