@@ -22,6 +22,9 @@ importers:
       '@fontsource-variable/google-sans-flex':
         specifier: 5.3.1
         version: 5.3.1
+      '@fontsource-variable/inter':
+        specifier: 5.3.2
+        version: 5.3.2
       '@neondatabase/auth':
         specifier: 0.7.0-beta
         version: 0.7.0-beta(patch_hash=340c22bf766b31363de8ea51869adf15f28d391515bcf264fb4db0e0b6d7eca4)(3a102158e38989fa897b99e8e2abf6b1)
@@ -1115,6 +1118,9 @@ packages:
 
   '@fontsource-variable/google-sans-flex@5.3.1':
     resolution: {integrity: sha512-ItkWlFvW61+BmwOMJQfPY81KpvvslqbiTyfYKceOx+0kEFBzTcPbbMVcL9BKrmqhhqnq36kNs7YRbxonovOmNg==}
+
+  '@fontsource-variable/inter@5.3.2':
+    resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
 
   '@hcaptcha/loader@2.4.2':
     resolution: {integrity: sha512-+Pf0Vin6iJlJj5u/mq6XMgbJT1mi/Sg5LWHxxqO4YHt2YvdZgecp5V2sbC6vRaNPJUqQGk2HOu1K/i12mqs5vw==}
@@ -7271,6 +7277,8 @@ snapshots:
   '@floating-ui/utils@0.2.12': {}
 
   '@fontsource-variable/google-sans-flex@5.3.1': {}
+
+  '@fontsource-variable/inter@5.3.2': {}
 
   '@hcaptcha/loader@2.4.2': {}
 

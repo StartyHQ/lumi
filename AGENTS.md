@@ -6,7 +6,7 @@ Guidance for coding agents working in this repository.
 
 A [TanStack Start](https://tanstack.com/start) app: React 19 with server-side rendering, file-based routing (TanStack Router) and server functions, built with Vite 8 and deployed to Cloudflare Workers (`@cloudflare/vite-plugin`; static files are served by Workers Static Assets). The UI is [shadcn/ui](https://ui.shadcn.com) (`base-nova` style on [Base UI](https://base-ui.com)) with Tailwind CSS 4 and Lucide icons. Server data goes through TanStack Query, client state through Zustand, and environment variables are validated with t3-env and Zod.
 
-A fresh copy of the template ships a placeholder home page (`src/routes/index.tsx`) and an example server function (`src/lib/server-time.functions.ts`). Replace them with the app (the patterns they show are written out below), then rewrite this paragraph to describe the app.
+Lumi is a license storefront for a Windows desktop app. It issues a 72-hour trial to each verified account and a non-expiring premium key after a confirmed $9.99 USD payment. It does not distribute or build the desktop app. To verify a key from the desktop app, send `POST /api/license/validate` with the key in the `Authorization: Bearer …` header. A valid response contains `valid: true`, `kind` (`trial` or `premium`), and `expiresAt` (an ISO timestamp for trials, `null` for premium). Invalid, expired, and refunded keys return `valid: false`; a temporary server failure returns HTTP 503. Do not log keys or place them in URLs.
 
 Requires Node `>=24.15 <25` (`engines` in package.json), pnpm 10 (`packageManager`) and a POSIX shell (macOS, Linux or WSL) for the package scripts.
 

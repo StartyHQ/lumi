@@ -11,11 +11,19 @@
 import { Route as rootRouteImport } from './routes/__root';
 import { Route as IndexRouteImport } from './routes/index';
 import { Route as ConnectedRouteImport } from './routes/connected';
+import { Route as LicensesRouteImport } from './routes/licenses';
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt';
+import { Route as SignInRouteImport } from './routes/sign-in';
+import { Route as SignUpRouteImport } from './routes/sign-up';
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml';
 import { Route as ApiARouteImport } from './routes/api/a';
 import { Route as ApiAgentChatRouteImport } from './routes/api/agent-chat';
 import { Route as ApiTryRouteImport } from './routes/api/try';
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback';
+import { Route as CheckoutSuccessRouteImport } from './routes/checkout/success';
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$';
+import { Route as ApiLicenseValidateRouteImport } from './routes/api/license/validate';
+import { Route as ApiPaymentsWebhookRouteImport } from './routes/api/payments/webhook';
 import { Route as ApiStartyContactsSyncRouteImport } from './routes/api/starty/contacts/sync';
 import { Route as ApiStartyJobsNameRouteImport } from './routes/api/starty/jobs/$name';
 
@@ -27,6 +35,31 @@ const IndexRoute = IndexRouteImport.update({
 const ConnectedRoute = ConnectedRouteImport.update({
   id: '/connected',
   path: '/connected',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const LicensesRoute = LicensesRouteImport.update({
+  id: '/licenses',
+  path: '/licenses',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SignUpRoute = SignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any);
 const ApiARoute = ApiARouteImport.update({
@@ -49,9 +82,24 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any);
+const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
+  id: '/checkout/success',
+  path: '/checkout/success',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ApiLicenseValidateRoute = ApiLicenseValidateRouteImport.update({
+  id: '/api/license/validate',
+  path: '/api/license/validate',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ApiPaymentsWebhookRoute = ApiPaymentsWebhookRouteImport.update({
+  id: '/api/payments/webhook',
+  path: '/api/payments/webhook',
   getParentRoute: () => rootRouteImport,
 } as any);
 const ApiStartyContactsSyncRoute = ApiStartyContactsSyncRouteImport.update({
@@ -68,22 +116,38 @@ const ApiStartyJobsNameRoute = ApiStartyJobsNameRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
   '/connected': typeof ConnectedRoute;
+  '/licenses': typeof LicensesRoute;
+  '/robots.txt': typeof RobotsDottxtRoute;
+  '/sign-in': typeof SignInRoute;
+  '/sign-up': typeof SignUpRoute;
+  '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/api/a': typeof ApiARoute;
   '/api/agent-chat': typeof ApiAgentChatRoute;
   '/api/try': typeof ApiTryRoute;
   '/auth/callback': typeof AuthCallbackRoute;
+  '/checkout/success': typeof CheckoutSuccessRoute;
   '/api/auth/$': typeof ApiAuthSplatRoute;
+  '/api/license/validate': typeof ApiLicenseValidateRoute;
+  '/api/payments/webhook': typeof ApiPaymentsWebhookRoute;
   '/api/starty/contacts/sync': typeof ApiStartyContactsSyncRoute;
   '/api/starty/jobs/$name': typeof ApiStartyJobsNameRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
   '/connected': typeof ConnectedRoute;
+  '/licenses': typeof LicensesRoute;
+  '/robots.txt': typeof RobotsDottxtRoute;
+  '/sign-in': typeof SignInRoute;
+  '/sign-up': typeof SignUpRoute;
+  '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/api/a': typeof ApiARoute;
   '/api/agent-chat': typeof ApiAgentChatRoute;
   '/api/try': typeof ApiTryRoute;
   '/auth/callback': typeof AuthCallbackRoute;
+  '/checkout/success': typeof CheckoutSuccessRoute;
   '/api/auth/$': typeof ApiAuthSplatRoute;
+  '/api/license/validate': typeof ApiLicenseValidateRoute;
+  '/api/payments/webhook': typeof ApiPaymentsWebhookRoute;
   '/api/starty/contacts/sync': typeof ApiStartyContactsSyncRoute;
   '/api/starty/jobs/$name': typeof ApiStartyJobsNameRoute;
 }
@@ -91,11 +155,19 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   '/': typeof IndexRoute;
   '/connected': typeof ConnectedRoute;
+  '/licenses': typeof LicensesRoute;
+  '/robots.txt': typeof RobotsDottxtRoute;
+  '/sign-in': typeof SignInRoute;
+  '/sign-up': typeof SignUpRoute;
+  '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/api/a': typeof ApiARoute;
   '/api/agent-chat': typeof ApiAgentChatRoute;
   '/api/try': typeof ApiTryRoute;
   '/auth/callback': typeof AuthCallbackRoute;
+  '/checkout/success': typeof CheckoutSuccessRoute;
   '/api/auth/$': typeof ApiAuthSplatRoute;
+  '/api/license/validate': typeof ApiLicenseValidateRoute;
+  '/api/payments/webhook': typeof ApiPaymentsWebhookRoute;
   '/api/starty/contacts/sync': typeof ApiStartyContactsSyncRoute;
   '/api/starty/jobs/$name': typeof ApiStartyJobsNameRoute;
 }
@@ -104,33 +176,57 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/connected'
+    | '/licenses'
+    | '/robots.txt'
+    | '/sign-in'
+    | '/sign-up'
+    | '/sitemap.xml'
     | '/api/a'
     | '/api/agent-chat'
     | '/api/try'
     | '/auth/callback'
+    | '/checkout/success'
     | '/api/auth/$'
+    | '/api/license/validate'
+    | '/api/payments/webhook'
     | '/api/starty/contacts/sync'
     | '/api/starty/jobs/$name';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
     | '/connected'
+    | '/licenses'
+    | '/robots.txt'
+    | '/sign-in'
+    | '/sign-up'
+    | '/sitemap.xml'
     | '/api/a'
     | '/api/agent-chat'
     | '/api/try'
     | '/auth/callback'
+    | '/checkout/success'
     | '/api/auth/$'
+    | '/api/license/validate'
+    | '/api/payments/webhook'
     | '/api/starty/contacts/sync'
     | '/api/starty/jobs/$name';
   id:
     | '__root__'
     | '/'
     | '/connected'
+    | '/licenses'
+    | '/robots.txt'
+    | '/sign-in'
+    | '/sign-up'
+    | '/sitemap.xml'
     | '/api/a'
     | '/api/agent-chat'
     | '/api/try'
     | '/auth/callback'
+    | '/checkout/success'
     | '/api/auth/$'
+    | '/api/license/validate'
+    | '/api/payments/webhook'
     | '/api/starty/contacts/sync'
     | '/api/starty/jobs/$name';
   fileRoutesById: FileRoutesById;
@@ -138,11 +234,19 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   ConnectedRoute: typeof ConnectedRoute;
+  LicensesRoute: typeof LicensesRoute;
+  RobotsDottxtRoute: typeof RobotsDottxtRoute;
+  SignInRoute: typeof SignInRoute;
+  SignUpRoute: typeof SignUpRoute;
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
   ApiARoute: typeof ApiARoute;
   ApiAgentChatRoute: typeof ApiAgentChatRoute;
   ApiTryRoute: typeof ApiTryRoute;
   AuthCallbackRoute: typeof AuthCallbackRoute;
+  CheckoutSuccessRoute: typeof CheckoutSuccessRoute;
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute;
+  ApiLicenseValidateRoute: typeof ApiLicenseValidateRoute;
+  ApiPaymentsWebhookRoute: typeof ApiPaymentsWebhookRoute;
   ApiStartyContactsSyncRoute: typeof ApiStartyContactsSyncRoute;
   ApiStartyJobsNameRoute: typeof ApiStartyJobsNameRoute;
 }
@@ -161,6 +265,41 @@ declare module '@tanstack/react-router' {
       path: '/connected';
       fullPath: '/connected';
       preLoaderRoute: typeof ConnectedRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/licenses': {
+      id: '/licenses';
+      path: '/licenses';
+      fullPath: '/licenses';
+      preLoaderRoute: typeof LicensesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/robots.txt': {
+      id: '/robots.txt';
+      path: '/robots.txt';
+      fullPath: '/robots.txt';
+      preLoaderRoute: typeof RobotsDottxtRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/sign-in': {
+      id: '/sign-in';
+      path: '/sign-in';
+      fullPath: '/sign-in';
+      preLoaderRoute: typeof SignInRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/sign-up': {
+      id: '/sign-up';
+      path: '/sign-up';
+      fullPath: '/sign-up';
+      preLoaderRoute: typeof SignUpRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/sitemap.xml': {
+      id: '/sitemap.xml';
+      path: '/sitemap.xml';
+      fullPath: '/sitemap.xml';
+      preLoaderRoute: typeof SitemapDotxmlRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/api/a': {
@@ -191,11 +330,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCallbackRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/checkout/success': {
+      id: '/checkout/success';
+      path: '/checkout/success';
+      fullPath: '/checkout/success';
+      preLoaderRoute: typeof CheckoutSuccessRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/api/auth/$': {
       id: '/api/auth/$';
       path: '/api/auth/$';
       fullPath: '/api/auth/$';
       preLoaderRoute: typeof ApiAuthSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/api/license/validate': {
+      id: '/api/license/validate';
+      path: '/api/license/validate';
+      fullPath: '/api/license/validate';
+      preLoaderRoute: typeof ApiLicenseValidateRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/api/payments/webhook': {
+      id: '/api/payments/webhook';
+      path: '/api/payments/webhook';
+      fullPath: '/api/payments/webhook';
+      preLoaderRoute: typeof ApiPaymentsWebhookRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/api/starty/contacts/sync': {
@@ -218,11 +378,19 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConnectedRoute: ConnectedRoute,
+  LicensesRoute: LicensesRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SignInRoute: SignInRoute,
+  SignUpRoute: SignUpRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiARoute: ApiARoute,
   ApiAgentChatRoute: ApiAgentChatRoute,
   ApiTryRoute: ApiTryRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  CheckoutSuccessRoute: CheckoutSuccessRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiLicenseValidateRoute: ApiLicenseValidateRoute,
+  ApiPaymentsWebhookRoute: ApiPaymentsWebhookRoute,
   ApiStartyContactsSyncRoute: ApiStartyContactsSyncRoute,
   ApiStartyJobsNameRoute: ApiStartyJobsNameRoute,
 };

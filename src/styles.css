@@ -1,7 +1,9 @@
+/* Hallmark · reference: Nusa Labs · modern-minimal · shape: centered stage · signature: blue island concept · job: try and buy */
+/* Critique: keep the headline and actions before the fold; put the notch at the top edge of the artwork. */
 @import 'tailwindcss' source('.');
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/google-sans-flex';
+@import '@fontsource-variable/inter';
 @import 'streamdown/styles.css';
 @source '../node_modules/streamdown/dist/*.js';
 
@@ -55,54 +57,64 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --font-sans: 'Google Sans Flex Variable', sans-serif;
+  --font-sans: 'Inter Variable', sans-serif;
+  --text-lumi-hero: clamp(2.9rem, 8vw, 6.3rem); /* Lumi's opening statement */
+  --text-lumi-section: clamp(
+    2rem,
+    5vw,
+    3.625rem
+  ); /* License offer and FAQ headings */
+  --color-lumi-blue: var(--lumi-blue);
+  --radius-lumi-panel: var(--lumi-panel-radius);
   --animate-reveal: reveal var(--reveal-duration) var(--ease-reveal) both; /* How a section arrives as its page opens */
   --animate-change: change var(--change-duration) var(--ease-reveal) both; /* How a part arrives after a click */
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.168 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.168 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.168 0 0);
-  --primary: oklch(0.168 0 0);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.976 0 0);
-  --secondary-foreground: oklch(0.168 0 0);
-  --muted: oklch(0.976 0 0);
-  --muted-foreground: oklch(0.168 0 0 / 60%);
-  --accent: oklch(0.946 0 0);
-  --accent-foreground: oklch(0.168 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.946 0 0);
-  --input: oklch(0.907 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: #050608;
+  --foreground: #f5f5f7;
+  --card: #101116;
+  --card-foreground: #f5f5f7;
+  --popover: #101116;
+  --popover-foreground: #f5f5f7;
+  --primary: #78beff; /* Windows-blue primary action requested for Lumi. */
+  --primary-foreground: #050608;
+  --secondary: #191a1b; /* Reference fill composited against the dark canvas for contrast checks. */
+  --secondary-foreground: #f5f5f7;
+  --muted: #16171d;
+  --muted-foreground: #f5f5f7a3;
+  --accent: #262729; /* Reference hover fill composited against the dark canvas. */
+  --accent-foreground: #7fb2ff;
+  --destructive: #ff9c9c; /* Readable errors on the dark canvas. */
+  --border: #ffffff14;
+  --input: #ffffff29; /* More visible field and outline boundaries. */
+  --ring: #f5f5f7;
+  --lumi-blue: #7fb2ff; /* Brand mark, links and license status. */
+  --lumi-panel-radius: 30px; /* Desktop artwork and pricing panels. */
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.75rem;
-  --button-radius: 9999px; /* Corners of buttons: 9999px for pills, or a step of --radius */
-  --sidebar: oklch(0.976 0 0);
-  --sidebar-foreground: oklch(0.168 0 0);
-  --sidebar-primary: oklch(0.168 0 0);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(1 0 0);
-  --sidebar-accent-foreground: oklch(0.168 0 0);
-  --sidebar-border: oklch(0.946 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --reveal-duration: 0.7s; /* How long a section takes to arrive */
+  --radius: 11px;
+  --button-radius: 27px; /* Corners of action buttons. */
+  --sidebar: #050608;
+  --sidebar-foreground: #f5f5f7;
+  --sidebar-primary: #78beff; /* Matches Lumi’s requested primary blue. */
+  --sidebar-primary-foreground: #050608;
+  --sidebar-accent: #262729; /* Solid equivalent of the reference's translucent active row. */
+  --sidebar-accent-foreground: #7fb2ff;
+  --sidebar-border: #ffffff14;
+  --sidebar-ring: #f5f5f7;
+  --reveal-duration: 0.9s; /* How long a section takes to arrive */
   --reveal-distance: 1rem; /* How far a section rises as it arrives */
   --ease-reveal: cubic-bezier(
-    0.22,
-    1,
-    0.36,
+    0.2,
+    0.8,
+    0.2,
     1
   ); /* The easing of arrivals: fast, then settling */
-  --change-duration: 0.2s; /* How fast the app answers a click: page changes, steps, new rows */
+  --change-duration: 0.25s; /* How fast the app answers a click: page changes, steps, new rows */
   --open-duration: 0.26s; /* How long a dialog, menu or side panel takes to open */
   --ease-open: cubic-bezier(0.22, 1, 0.36, 1); /* The easing of openings */
   --open-scale: 0.98; /* The size an opening starts from: 1 for none */
@@ -209,14 +221,15 @@
 
 @keyframes dock {
   from {
-    width: 0;
+    opacity: 0;
+    transform: translateX(1rem);
   }
 }
 
 @keyframes undock {
   to {
-    width: 0;
     opacity: 0;
+    transform: translateX(1rem);
   }
 }
 
@@ -294,6 +307,32 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  html,
+  body {
+    overflow-x: clip;
+  }
+  html {
+    scrollbar-color: var(--muted-foreground) var(--background);
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  h1,
+  h2 {
+    min-width: 0;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  a:active,
+  button:not(:disabled):active {
+    text-decoration-color: var(--primary);
+    filter: brightness(0.9);
   }
   button:not(:disabled),
   [role='button']:not(:disabled) {

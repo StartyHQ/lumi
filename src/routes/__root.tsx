@@ -8,7 +8,6 @@ import {
 } from '@tanstack/react-router';
 import { useEffect, type ReactNode } from 'react';
 import { PrivacyBanner } from '@/components/privacy-choices';
-import { RouteProgress } from '@/components/route-progress';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -40,8 +39,12 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'App' },
-      { name: 'description', content: 'A TanStack Start app.' },
+      { title: 'Lumi — Dynamic Island for Windows' },
+      {
+        name: 'description',
+        content:
+          'Get a license for Lumi, the Dynamic Island for Windows. Start with a free 3-day trial or buy a lifetime license for $9.99 USD.',
+      },
       ...shareMeta(loaderData),
     ],
     links: [
@@ -101,7 +104,6 @@ function RootLayout() {
     <TooltipProvider>
       <Toaster>
         <Outlet />
-        <RouteProgress />
         <PrivacyBanner />
       </Toaster>
     </TooltipProvider>

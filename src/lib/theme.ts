@@ -5,7 +5,7 @@ export type Theme = (typeof THEMES)[number];
 type ResolvedTheme = Exclude<Theme, 'system'>;
 
 // One look: 'light', or 'dark' for a dark-only product (its palette in :root). Dark mode on request: 'system', `.dark`, ModeToggle.
-export const DEFAULT_THEME: Theme = 'light';
+export const DEFAULT_THEME: Theme = 'dark';
 
 export const THEME_STORAGE_KEY = 'theme';
 

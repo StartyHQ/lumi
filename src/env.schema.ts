@@ -24,6 +24,8 @@ export const serverEnvSchema = {
   STARTY_PAYMENTS_URL: z.url().optional(),
   STARTY_PAYMENTS_TOKEN: z.string().min(1).optional(),
   STARTY_PAYMENTS_WEBHOOK_SECRET: z.string().min(1).optional(),
+  // Signs Lumi license keys without storing them as reusable credentials.
+  LUMI_LICENSE_SECRET: z.string().min(32).optional(),
   // Customer support through Starty (the support chat). Set for every app; the chat is added on request.
   STARTY_SUPPORT_URL: z.url().optional(),
   STARTY_SUPPORT_TOKEN: z.string().min(1).optional(),
