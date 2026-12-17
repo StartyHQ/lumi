@@ -99,7 +99,8 @@
   --lumi-halo: #2459c040; /* Soft light immediately behind the mascot. */
   --lumi-eye: #c9e9ff; /* The mascot’s illuminated eyes. */
   --lumi-eye-halo: #4d9cff8c; /* The eyes’ small blue glow. */
-  --lumi-dither: #5389e7; /* GodotHub-inspired blue pixel texture and pointer trail on Lumi’s dark hero. */
+  --lumi-dither: #68a2ff; /* Windows-blue base pixels for the hero’s dark dither. */
+  --lumi-dither-hot: #d6e5ff; /* Near-white blue at the bright centre of the hero’s trail and ripples. */
   --lumi-trial-note: #ff9c9c; /* Handwritten trial message on the dark canvas. */
   --lumi-trial-strike: #a31930; /* Red stroke across the price on the blue button. */
   --lumi-hand:
@@ -363,26 +364,15 @@
     );
   }
 
-  .lumi-hero::before,
   .lumi-dither {
     position: absolute;
     inset: 0;
     z-index: -1;
     width: 100%;
     height: 100%;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
     pointer-events: none;
-  }
-
-  .lumi-hero:not(:has(.lumi-dither[data-ready]))::before {
-    background: radial-gradient(
-        circle at 1px 1px,
-        var(--lumi-dither) 1px,
-        transparent 1.4px
-      )
-      0 0 / 6px 6px;
-    opacity: 0.24;
-    mask-image: radial-gradient(ellipse at 50% 42%, transparent 16%, black 78%);
-    content: '';
   }
 
   .lumi-mascot {
