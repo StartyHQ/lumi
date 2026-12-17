@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { cn } from 'cn';
+import { useMutation } from '@tanstack/react-query';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import {
   Activity,
   Check,
@@ -19,13 +19,19 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { buttonVariants } from '@/components/ui/button';
-import { getHeroTrialOffer } from '@/lib/lumi-licenses.functions';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
+import {
+  claimHomepageTrial,
+  getHeroTrialOffer,
+} from '@/lib/lumi-licenses.functions';
 import { PRICE } from '@/lib/lumi-offer';
+import { errorMessage } from '@/lib/public-error';
 
 export const Route = createFileRoute('/')({
   loader: ({ context }) =>
     context.viewer ? getHeroTrialOffer().catch(() => false) : false,
+  headers: () => ({ 'Cache-Control': 'private, no-store' }),
   component: Home,
 });
 
@@ -50,7 +56,7 @@ const features = [
 const questions = [
   [
     'When does my trial start?',
-    'Your 72 hours start when you issue the trial key from My licenses. There’s one trial per account.',
+    'Your 72 hours start when you click the free trial offer at the top of this page while signed in. There’s one trial per account.',
   ],
   [
     'Will I be charged when the trial ends?',
@@ -70,20 +76,27 @@ function Home() {
   const { viewer } = Route.useRouteContext();
   const trialOffer = Route.useLoaderData();
   const showTrial = viewer && trialOffer;
+  const navigate = useNavigate();
+  const claim = useMutation({
+    mutationFn: () => claimHomepageTrial(),
+    onSuccess: () => navigate({ to: '/licenses' }),
+    onError: (error) =>
+      toast.add({ type: 'error', title: errorMessage(error) }),
+  });
   const heroLabel = `${PRICE} lifetime`;
   const trial = (variant: 'default' | 'outline' = 'default') =>
     viewer ? (
       <Link
-        to="/licenses"
-        preload={false}
+        to={showTrial ? '/' : '/licenses'}
+        hash={showTrial ? 'trial-offer' : undefined}
         className={buttonVariants({ size: 'xl', variant })}
       >
-        My licenses
+        {showTrial ? 'Go to trial offer' : 'My licenses'}
       </Link>
     ) : (
       <Link
         to="/sign-up"
-        search={{ next: '/licenses' }}
+        search={{ next: '/#trial-offer' }}
         className={buttonVariants({ size: 'xl', variant })}
       >
         Start free trial
@@ -114,13 +127,17 @@ function Home() {
             </p>
           </Reveal>
           <Reveal delay={160}>
-            <div className="mx-auto mt-10 flex min-h-16 items-end justify-center">
+            <div
+              id="trial-offer"
+              className="mx-auto mt-10 flex min-h-16 scroll-mt-24 items-end justify-center"
+            >
               {showTrial ? (
-                <Link
-                  to="/licenses"
-                  preload={false}
+                <Button
+                  size="xl"
+                  loading={claim.isPending}
+                  onClick={() => claim.mutate()}
                   aria-label="free 3 day trial"
-                  className={cn(buttonVariants({ size: 'xl' }), 'relative')}
+                  className="relative"
                 >
                   <span className="lumi-offer-note" aria-hidden="true">
                     free 3 day trial
@@ -128,7 +145,7 @@ function Home() {
                   <span className="lumi-offer-price" aria-hidden="true">
                     {heroLabel}
                   </span>
-                </Link>
+                </Button>
               ) : (
                 <LumiCheckoutButton label={heroLabel} />
               )}

@@ -8,6 +8,7 @@ import {
   finishLicenseCheckout,
   getLicensesForViewer,
   issueTrialForViewer,
+  revokeLicenseForViewer,
   viewerHasTrialOffer,
 } from '@/lib/lumi-licenses.server';
 
@@ -23,12 +24,16 @@ export const getMyLicenses = createServerFn({ method: 'GET' }).handler(() => {
   return getLicensesForViewer();
 });
 
-export const issueTrialLicense = createServerFn({ method: 'POST' }).handler(
+export const claimHomepageTrial = createServerFn({ method: 'POST' }).handler(
   () => {
     setResponseHeader('Cache-Control', 'private, no-store');
     return issueTrialForViewer();
   }
 );
+
+export const revokeMyLicense = createServerFn({ method: 'POST' })
+  .validator(z.uuid())
+  .handler(({ data }) => revokeLicenseForViewer(data));
 
 export const startLumiCheckout = createServerFn({ method: 'POST' }).handler(
   () => beginLicenseCheckout()

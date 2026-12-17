@@ -24,6 +24,7 @@ export const licenses = pgTable(
     kind: text({ enum: ['trial', 'premium'] }).notNull(),
     issuedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     expiresAt: timestamp({ withTimezone: true }),
+    revokedAt: timestamp({ withTimezone: true }),
     orderId: integer()
       .unique()
       .references(() => paymentOrders.id),

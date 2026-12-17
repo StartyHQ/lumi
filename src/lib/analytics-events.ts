@@ -4,6 +4,11 @@ export const appEvents = {
     from: 'server',
     about: 'A verified account received its free trial license.',
   },
+  license_revoked: {
+    from: 'server',
+    about: 'A customer permanently revoked one of their Lumi keys.',
+    props: {} as { kind: string },
+  },
   order_paid: {
     from: 'server',
     about: 'A confirmed payment issued a Lumi lifetime license.',

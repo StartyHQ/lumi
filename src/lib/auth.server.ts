@@ -6,6 +6,7 @@ import {
   parseCookieValue,
 } from '@neondatabase/auth/server';
 import {
+  getCookie,
   getRequestHeader,
   getRequestUrl,
   setCookie,
@@ -37,9 +38,40 @@ function settings() {
 }
 
 export async function authProxy(request: Request, path: string) {
-  return withOwnCookies(
+  const response = withOwnCookies(
     await handleAuthProxyRequest({ request, path, ...settings() })
   );
+  if (!response.ok) return response;
+
+  const cookie = (name: string, value: string, age: number) => {
+    const headers = new Headers(response.headers);
+    const flags = `Path=/; HttpOnly; Secure; ${PREVIEW ? 'SameSite=None; Partitioned' : 'SameSite=Lax'}`;
+    headers.append('Set-Cookie', `${name}=${value}; Max-Age=${age}; ${flags}`);
+    if (name === 'lumi_last_sign_in')
+      headers.append('Set-Cookie', `lumi_google_started=; Max-Age=0; ${flags}`);
+    return new Response(response.body, { status: response.status, headers });
+  };
+  if (path === 'sign-in/social' && request.method === 'POST')
+    return cookie('lumi_google_started', String(Date.now()), 600);
+
+  const email = path === 'sign-in/email' || path === 'email-otp/verify-email';
+  const googleStarted =
+    path === 'get-session' ? Number(getCookie('lumi_google_started')) : 0;
+  if (!email && !googleStarted) return response;
+
+  // Remember successful sign-ins, not button clicks or failed requests.
+  const data = await response
+    .clone()
+    .json<{
+      user?: { emailVerified?: boolean };
+      session?: { createdAt?: string };
+    } | null>()
+    .catch(() => null);
+  if (!data?.user?.emailVerified) return response;
+  if (email) return cookie('lumi_last_sign_in', 'email', 60 * 60 * 24 * 180);
+  if (Date.parse(data.session?.createdAt ?? '') >= googleStarted - 1000)
+    return cookie('lumi_last_sign_in', 'google', 60 * 60 * 24 * 180);
+  return response;
 }
 
 function withOwnCookies(response: Response): Response {

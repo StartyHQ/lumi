@@ -39,8 +39,8 @@ type Step = 'sign-in' | 'sign-up' | 'code' | 'forgot' | 'reset';
 type Busy = 'google' | 'form' | 'resend' | null;
 const RESEND_S = 30;
 
-// Sign-up, sign-in, "Continue with Google", the emailed 6-digit code and "Forgot password?", complete: the sign-in page is
-// <AuthFlow start="sign-in" next="/dashboard" /> (and the sign-up page start="sign-up"). It always asks
+// Sign-up, sign-in, Google, the emailed 6-digit code, and password reset.
+// The start prop selects whether this opens on sign-in or sign-up. It always asks
 // for the code before anyone gets in, with a box to type it and "Send a new code", switches between
 // its screens itself, and tells the app who's signed in (useSignInChange). Style the page around it.
 // The marketing box (<MarketingConsent />) stands before the first button that signs someone up,
@@ -59,6 +59,8 @@ export function AuthFlow({
   className,
   headingClassName,
   inDialog = false,
+  revealEmail = false,
+  lastMethod,
 }: {
   start?: 'sign-in' | 'sign-up';
   // Only the app's own paths are followed, so a `?next=` from the address can go straight in.
@@ -77,6 +79,8 @@ export function AuthFlow({
   headingClassName?: string;
   // Its heading titles the dialog, so the page keeps its one h1 (AgentChat sets it).
   inDialog?: boolean;
+  revealEmail?: boolean;
+  lastMethod?: 'email' | 'google' | null;
 }) {
   const signInChange = useSignInChange();
   const to = ownPath(next);
@@ -92,8 +96,14 @@ export function AuthFlow({
   const [busy, setBusy] = useState<Busy>(null);
   const [wait, setWait] = useState(0);
   const [emailOnly, setEmailOnly] = useState(entry === 'email-first');
+  const [emailOpen, setEmailOpen] = useState(!revealEmail);
   const codeBox = useRef<HTMLInputElement>(null);
   const passwordBox = useRef<HTMLInputElement>(null);
+  const emailBox = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (revealEmail && emailOpen) emailBox.current?.focus();
+  }, [revealEmail, emailOpen]);
 
   // The code box takes the cursor when its screen opens, ready for the code from the email.
   useEffect(() => {
@@ -214,6 +224,12 @@ export function AuthFlow({
 
   const pending = busy !== null;
   const signingIn = step === 'sign-in' || step === 'sign-up';
+  const choosingMethod = signingIn && !emailOpen;
+  const usedBadge = (
+    <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+      Last used
+    </span>
+  );
   // Email first: the email alone until Continue, then the rest of the form.
   const asking = signingIn && emailOnly;
   const label = labels === 'hidden' ? 'sr-only' : undefined;
@@ -229,6 +245,7 @@ export function AuthFlow({
     >
       {busy === 'google' ? null : <GoogleMark className="size-4" />}
       Continue with Google
+      {lastMethod === 'google' && usedBadge}
     </Button>
   );
   const divider = (
@@ -254,9 +271,10 @@ export function AuthFlow({
       disabled={pending}
     />
   );
-  const consentFirst = step === 'sign-up' && google === 'first';
+  const consentFirst =
+    step === 'sign-up' && (google === 'first' || choosingMethod || revealEmail);
   const consentInForm =
-    (step === 'sign-up' && google === 'last') ||
+    (step === 'sign-up' && google === 'last' && !revealEmail) ||
     (step === 'code' && !fromSignUp);
 
   const headingClass = cn(
@@ -280,7 +298,7 @@ export function AuthFlow({
       )}
       onSubmit={(e) => {
         e.preventDefault();
-        if (pending) return;
+        if (pending || choosingMethod) return;
         if (asking) setEmailOnly(false);
         else if (step === 'sign-in') void signIn();
         else if (step === 'sign-up') void signUp();
@@ -309,136 +327,159 @@ export function AuthFlow({
       </div>
 
       {consentFirst ? consent : null}
-      {google === 'first' ? googleBlock : null}
+      {!choosingMethod && google === 'first' ? googleBlock : null}
 
-      <FieldGroup>
-        {step === 'sign-up' && !asking ? (
-          <Field>
-            <FieldLabel htmlFor="auth-name" className={label}>
-              Name
-            </FieldLabel>
-            <Input
-              id="auth-name"
-              className={field}
-              autoComplete="name"
-              placeholder={label && 'Name'}
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </Field>
-        ) : null}
-        {step !== 'code' && step !== 'reset' ? (
-          <Field>
-            <FieldLabel htmlFor="auth-email" className={label}>
-              Email
-            </FieldLabel>
-            <Input
-              id="auth-email"
-              className={field}
-              type="email"
-              autoComplete="email"
-              placeholder={label && 'Email address'}
-              readOnly={signingIn && entry === 'email-first' && !asking}
-              onClick={() => {
-                if (signingIn && entry === 'email-first') setEmailOnly(true);
-              }}
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </Field>
-        ) : null}
-        {step === 'code' || step === 'reset' ? (
-          <Field>
-            <FieldLabel htmlFor="auth-code">Code</FieldLabel>
-            <InputOTP
-              id="auth-code"
-              maxLength={6}
-              pattern={REGEXP_ONLY_DIGITS}
-              pasteTransformer={(pasted) => pasted.replace(/\D/g, '')}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              ref={codeBox}
-              value={code}
-              onChange={setCode}
-              onComplete={(otp: string) => {
-                if (step === 'code') void confirm(otp);
-              }}
-            >
-              <InputOTPGroup>
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <InputOTPSlot key={i} index={i} />
-                ))}
-              </InputOTPGroup>
-            </InputOTP>
-            <FieldDescription>
-              From the newest email; it works for a few minutes.
-            </FieldDescription>
-          </Field>
-        ) : null}
-        {(signingIn && !asking) || step === 'reset' ? (
-          <Field>
-            <FieldLabel htmlFor="auth-password" className={label}>
-              {step === 'reset' ? 'New password' : 'Password'}
-            </FieldLabel>
-            <Input
-              id="auth-password"
-              className={field}
-              ref={passwordBox}
-              placeholder={
-                label && (step === 'reset' ? 'New password' : 'Password')
-              }
-              type="password"
-              autoComplete={
-                step === 'sign-in' ? 'current-password' : 'new-password'
-              }
-              required
-              minLength={step === 'sign-in' ? undefined : 8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            {step === 'sign-in' ? (
-              <Button
-                type="button"
-                variant="link"
-                className={cn(
-                  'h-auto self-end p-0',
-                  align === 'center' && 'self-center'
-                )}
-                disabled={pending}
-                onClick={() => go('forgot')}
-              >
-                Forgot password?
-              </Button>
-            ) : null}
-          </Field>
-        ) : null}
-        {consentInForm ? consent : null}
-        {error ? <FieldError>{error}</FieldError> : null}
-      </FieldGroup>
-
-      <div className="flex flex-col gap-3">
-        <Button
-          type="submit"
-          size="xl"
-          loading={busy === 'form'}
-          disabled={
-            pending ||
-            ((step === 'code' || step === 'reset') && code.length < 6)
+      {!choosingMethod && (
+        <FieldGroup
+          className={
+            revealEmail && signingIn ? 'motion-safe:animate-change' : undefined
           }
         >
-          {asking
-            ? 'Continue'
-            : {
-                'sign-in': 'Sign in',
-                'sign-up': 'Sign up',
-                code: 'Confirm',
-                forgot: 'Send a code',
-                reset: 'Change password',
-              }[step]}
-        </Button>
-        {google === 'last' ? googleBlock : null}
+          {step === 'sign-up' && !asking ? (
+            <Field>
+              <FieldLabel htmlFor="auth-name" className={label}>
+                Name
+              </FieldLabel>
+              <Input
+                id="auth-name"
+                className={field}
+                autoComplete="name"
+                placeholder={label && 'Name'}
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </Field>
+          ) : null}
+          {step !== 'code' && step !== 'reset' ? (
+            <Field>
+              <FieldLabel htmlFor="auth-email" className={label}>
+                Email
+              </FieldLabel>
+              <Input
+                id="auth-email"
+                ref={emailBox}
+                className={field}
+                type="email"
+                autoComplete="email"
+                placeholder={label && 'Email address'}
+                readOnly={signingIn && entry === 'email-first' && !asking}
+                onClick={() => {
+                  if (signingIn && entry === 'email-first') setEmailOnly(true);
+                }}
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </Field>
+          ) : null}
+          {step === 'code' || step === 'reset' ? (
+            <Field>
+              <FieldLabel htmlFor="auth-code">Code</FieldLabel>
+              <InputOTP
+                id="auth-code"
+                maxLength={6}
+                pattern={REGEXP_ONLY_DIGITS}
+                pasteTransformer={(pasted) => pasted.replace(/\D/g, '')}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                ref={codeBox}
+                value={code}
+                onChange={setCode}
+                onComplete={(otp: string) => {
+                  if (step === 'code') void confirm(otp);
+                }}
+              >
+                <InputOTPGroup>
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <InputOTPSlot key={i} index={i} />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
+              <FieldDescription>
+                From the newest email; it works for a few minutes.
+              </FieldDescription>
+            </Field>
+          ) : null}
+          {(signingIn && !asking) || step === 'reset' ? (
+            <Field>
+              <FieldLabel htmlFor="auth-password" className={label}>
+                {step === 'reset' ? 'New password' : 'Password'}
+              </FieldLabel>
+              <Input
+                id="auth-password"
+                className={field}
+                ref={passwordBox}
+                placeholder={
+                  label && (step === 'reset' ? 'New password' : 'Password')
+                }
+                type="password"
+                autoComplete={
+                  step === 'sign-in' ? 'current-password' : 'new-password'
+                }
+                required
+                minLength={step === 'sign-in' ? undefined : 8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              {step === 'sign-in' ? (
+                <Button
+                  type="button"
+                  variant="link"
+                  className={cn(
+                    'h-auto self-end p-0',
+                    align === 'center' && 'self-center'
+                  )}
+                  disabled={pending}
+                  onClick={() => go('forgot')}
+                >
+                  Forgot password?
+                </Button>
+              ) : null}
+            </Field>
+          ) : null}
+          {consentInForm ? consent : null}
+          {error ? <FieldError>{error}</FieldError> : null}
+        </FieldGroup>
+      )}
+
+      <div className="flex flex-col gap-3">
+        {choosingMethod ? (
+          <>
+            <Button
+              size="xl"
+              disabled={pending}
+              onClick={() => setEmailOpen(true)}
+            >
+              {step === 'sign-in' ? 'Sign in' : 'Sign up'}
+              {lastMethod === 'email' && usedBadge}
+            </Button>
+            {googleButton}
+            {error && <FieldError>{error}</FieldError>}
+          </>
+        ) : (
+          <Button
+            type="submit"
+            size="xl"
+            loading={busy === 'form'}
+            disabled={
+              pending ||
+              ((step === 'code' || step === 'reset') && code.length < 6)
+            }
+          >
+            {asking
+              ? 'Continue'
+              : {
+                  'sign-in': 'Sign in',
+                  'sign-up': 'Sign up',
+                  code: 'Confirm',
+                  forgot: 'Send a code',
+                  reset: 'Change password',
+                }[step]}
+            {signingIn && lastMethod === 'email' && usedBadge}
+          </Button>
+        )}
+        {!choosingMethod && google === 'last' ? googleBlock : null}
         {step === 'code' ? (
           <div
             className={cn(
@@ -470,7 +511,7 @@ export function AuthFlow({
             </Button>
           </div>
         ) : null}
-        {signingIn ? (
+        {signingIn && !choosingMethod ? (
           <p
             className={cn(
               'text-sm text-muted-foreground',
@@ -497,6 +538,9 @@ export function AuthFlow({
             ) : null}
           </p>
         ) : null}
+        {choosingMethod && aside && (
+          <div className="text-sm text-muted-foreground">{aside}</div>
+        )}
         {step === 'forgot' || step === 'reset' ? (
           <Button
             type="button"

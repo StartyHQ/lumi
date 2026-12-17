@@ -1,5 +1,7 @@
 import { ClientOnly } from '@tanstack/react-router';
+import { cn } from 'cn';
 import { Copy, KeyRound, Timer } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,16 +9,31 @@ import { toast } from '@/components/ui/toast';
 
 type License = {
   kind: 'trial' | 'premium';
-  key: string;
+  key: string | null;
+  revoked: boolean;
   active: boolean;
   expiresAt: string | null;
 };
 
-export function LumiLicenseCard({ license }: { license: License }) {
+export function LumiLicenseCard({
+  license,
+  embedded,
+  actions,
+}: {
+  license: License;
+  embedded?: boolean;
+  actions?: ReactNode;
+}) {
   const trial = license.kind === 'trial';
   const expiresAt = license.expiresAt;
+  const key = license.key;
   return (
-    <section className="rounded-lumi-panel border bg-card p-6 sm:p-8">
+    <section
+      className={cn(
+        'p-6 sm:p-8',
+        !embedded && 'rounded-lumi-panel border bg-card'
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 className="inline-flex items-center gap-3 font-heading text-xl font-semibold">
           {trial ? (
@@ -33,11 +50,13 @@ export function LumiLicenseCard({ license }: { license: License }) {
               : 'text-sm text-muted-foreground'
           }
         >
-          {license.active ? 'Active' : 'Expired'}
+          {license.revoked ? 'Revoked' : license.active ? 'Active' : 'Expired'}
         </span>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">
-        {expiresAt ? (
+        {license.revoked ? (
+          'This key no longer unlocks Lumi.'
+        ) : expiresAt ? (
           <>
             {license.active ? 'Expires ' : 'Ended '}
             <time dateTime={expiresAt}>
@@ -62,7 +81,7 @@ export function LumiLicenseCard({ license }: { license: License }) {
           'Paid once. Your premium key doesn’t expire.'
         )}
       </p>
-      {license.active && (
+      {key && (
         <div className="mt-6">
           <label
             htmlFor={`key-${license.kind}`}
@@ -76,7 +95,7 @@ export function LumiLicenseCard({ license }: { license: License }) {
               readOnly
               spellCheck={false}
               className="min-h-10 font-mono"
-              value={license.key}
+              value={key}
               onFocus={(event) => event.currentTarget.select()}
             />
             <Button
@@ -84,7 +103,7 @@ export function LumiLicenseCard({ license }: { license: License }) {
               variant="outline"
               onClick={() => {
                 void navigator.clipboard
-                  .writeText(license.key)
+                  .writeText(key)
                   .then(() => {
                     toast.add({ type: 'success', title: 'License key copied' });
                   })
@@ -105,6 +124,7 @@ export function LumiLicenseCard({ license }: { license: License }) {
           </p>
         </div>
       )}
+      {actions}
     </section>
   );
 }

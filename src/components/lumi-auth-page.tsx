@@ -7,9 +7,11 @@ import { Reveal } from '@/components/reveal';
 export function LumiAuthPage({
   start,
   next,
+  lastMethod,
 }: {
   start: 'sign-in' | 'sign-up';
   next: string;
+  lastMethod: 'email' | 'google' | null;
 }) {
   return (
     <LumiFrame account>
@@ -30,6 +32,8 @@ export function LumiAuthPage({
           <Reveal className="w-full">
             <AuthFlow
               start={start}
+              revealEmail
+              lastMethod={lastMethod}
               next={next}
               entry="full"
               google="last"

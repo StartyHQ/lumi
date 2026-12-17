@@ -1,4 +1,4 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 import { Buffer } from 'node:buffer';
 
 import { licenses, paymentOrders } from '@/db/schema';
@@ -38,22 +38,29 @@ async function signer() {
 }
 
 function details(license: License) {
+  const revoked = license.revokedAt !== null;
   return {
+    id: license.id,
     kind: license.kind,
     issuedAt: license.issuedAt.toISOString(),
     expiresAt: license.expiresAt?.toISOString() ?? null,
-    active: !license.expiresAt || license.expiresAt.getTime() > Date.now(),
+    revoked,
+    active:
+      !revoked &&
+      (!license.expiresAt || license.expiresAt.getTime() > Date.now()),
   };
 }
 
 async function display(license: License) {
+  const state = details(license);
+  if (!state.active) return { ...state, key: null };
   const digest = await crypto.subtle.sign(
     'HMAC',
     await signer(),
     encoder.encode(license.id)
   );
   return {
-    ...details(license),
+    ...state,
     key: `LUMI-${license.id}.${Buffer.from(digest).toString('hex')}`,
   };
 }
@@ -86,12 +93,11 @@ export async function viewerHasTrialOffer() {
   if (!user) return false;
   const [trial, paid] = await Promise.all([
     db().query.licenses.findFirst({
-      columns: { expiresAt: true },
       where: and(eq(licenses.userId, user.id), eq(licenses.kind, 'trial')),
     }),
     findOrder(user.id, 'paid'),
   ]);
-  return !paid && (!trial || (trial.expiresAt?.getTime() ?? 0) > Date.now());
+  return !paid && (!trial || details(trial).active);
 }
 
 async function issuePremium(order: Order, userId: string) {
@@ -160,14 +166,33 @@ export async function issueTrialForViewer() {
     .returning();
   if (issued) {
     await trackServer(id, 'trial_issued', {});
-    return display(issued);
+    return;
   }
   const existing = await db().query.licenses.findFirst({
     where: and(eq(licenses.userId, id), eq(licenses.kind, 'trial')),
   });
-  if (!existing)
-    throw new PublicError('We couldn’t prepare your trial. Please try again.');
-  return display(existing);
+  if (!existing || !details(existing).active)
+    throw new PublicError('Your free trial is no longer available.');
+}
+
+export async function revokeLicenseForViewer(licenseId: string) {
+  const { id } = await requireUser();
+  const [revoked] = await db()
+    .update(licenses)
+    .set({ revokedAt: new Date() })
+    .where(
+      and(
+        eq(licenses.id, licenseId),
+        eq(licenses.userId, id),
+        isNull(licenses.revokedAt)
+      )
+    )
+    .returning({ kind: licenses.kind });
+  if (!revoked)
+    throw new PublicError(
+      'This key could not be revoked. Refresh My licenses and try again.'
+    );
+  await trackServer(id, 'license_revoked', { kind: revoked.kind });
 }
 
 export async function beginLicenseCheckout() {

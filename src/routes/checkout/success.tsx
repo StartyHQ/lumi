@@ -65,22 +65,26 @@ function CheckoutSuccess() {
       <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-12 sm:px-6 sm:py-16">
         <Reveal>
           <h1 className="font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
-            {premium
-              ? 'Your lifetime license is ready'
-              : pending
-                ? 'Confirming your payment'
-                : missing
-                  ? 'Checkout not found'
-                  : 'Payment not completed'}
+            {premium?.revoked
+              ? 'Your lifetime key was revoked'
+              : premium
+                ? 'Your lifetime license is ready'
+                : pending
+                  ? 'Confirming your payment'
+                  : missing
+                    ? 'Checkout not found'
+                    : 'Payment not completed'}
           </h1>
           <p className="mt-3 text-muted-foreground">
-            {premium
-              ? 'Your purchase is confirmed and your key is saved in My licenses.'
-              : pending
-                ? 'Your key will appear in My licenses once payment is confirmed.'
-                : missing
-                  ? 'This checkout couldn’t be found for your account.'
-                  : 'No key was issued for this checkout.'}
+            {premium?.revoked
+              ? 'Your purchase is confirmed, but the revoked key no longer unlocks Lumi.'
+              : premium
+                ? 'Your purchase is confirmed and your key is saved in My licenses.'
+                : pending
+                  ? 'Your key will appear in My licenses once payment is confirmed.'
+                  : missing
+                    ? 'This checkout couldn’t be found for your account.'
+                    : 'No key was issued for this checkout.'}
           </p>
         </Reveal>
         {premium && (
