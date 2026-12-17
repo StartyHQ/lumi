@@ -22,6 +22,13 @@
       "when": 1797512593991,
       "tag": "0002_add_support_inbox",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797513391707,
+      "tag": "0003_license_verification_limits",
+      "breakpoints": true
     }
   ]
 }

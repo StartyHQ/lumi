@@ -15,6 +15,18 @@ import { paymentOrders } from './payments';
 
 export * from './payments';
 
+export const licenseVerificationLimits = pgTable(
+  'license_verification_limits',
+  {
+    source: text().primaryKey(),
+    windowStartedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    requests: integer().notNull().default(1),
+  },
+  (table) => [
+    index('license_verification_limits_window').on(table.windowStartedAt),
+  ]
+);
+
 export const supportRequests = pgTable(
   'support_requests',
   {

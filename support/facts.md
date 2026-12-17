@@ -15,6 +15,7 @@ One free 72-hour trial is available per verified account. It starts when an elig
 ## Account
 
 My licenses (/licenses) shows keys and their status for the signed-in account. Use the account that claimed the trial or made the purchase. Revocation is permanent and does not issue a replacement or refund.
+To activate on Windows, select Copy key next to an active license in My licenses, then paste it into the License key field in the Windows app's activation prompt.
 
 ## Contact
 

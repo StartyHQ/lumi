@@ -160,6 +160,16 @@ function LicensesPage() {
             </section>
           )}
         </div>
+        <section className="mt-8 border-t pt-6">
+          <h2 className="font-heading text-lg font-semibold">
+            Using Lumi on Windows
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Select <strong>Copy key</strong> next to your active license. Open
+            Lumi on Windows and paste it into the <strong>License key</strong>{' '}
+            field when the app asks you to activate.
+          </p>
+        </section>
       </main>
     </LumiFrame>
   );

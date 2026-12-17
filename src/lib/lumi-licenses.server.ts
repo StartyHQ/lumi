@@ -1,7 +1,12 @@
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { Buffer } from 'node:buffer';
+import { isIP } from 'node:net';
 
-import { licenses, paymentOrders } from '@/db/schema';
+import {
+  licenses,
+  licenseVerificationLimits,
+  paymentOrders,
+} from '@/db/schema';
 import { env } from '@/env';
 import { trackServer } from '@/lib/analytics.server';
 import { currentUser, requireUser } from '@/lib/auth.server';
@@ -21,6 +26,7 @@ type Order = typeof paymentOrders.$inferSelect;
 const encoder = new TextEncoder();
 const keyFormat =
   /^LUMI-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.([0-9a-f]{64})$/i;
+const VERIFICATION_LIMIT = 60;
 
 async function signer() {
   if (!env.LUMI_LICENSE_SECRET) {
@@ -260,6 +266,70 @@ export async function finishLicenseCheckout(sessionId: string) {
   return { status: order.status, premium: await issuePremium(order, id) };
 }
 
+function verificationSource(address: string | null) {
+  if (!address) return 'unknown';
+  const version = isIP(address);
+  if (version === 4) return address;
+  if (version !== 6 || address.includes('%')) return 'unknown';
+
+  // Treat temporary IPv6 addresses on the same /64 as one source.
+  const canonical = new URL(`http://[${address}]`).hostname.slice(1, -1);
+  const [first = '', last] = canonical.split('::');
+  const left = first ? first.split(':') : [];
+  const right = last ? last.split(':') : [];
+  const groups =
+    last === undefined
+      ? left
+      : [
+          ...left,
+          ...Array<string>(8 - left.length - right.length).fill('0'),
+          ...right,
+        ];
+  return `${groups.slice(0, 4).join(':')}::/64`;
+}
+
+export async function allowLicenseVerification(request: Request) {
+  // Trust only Cloudflare's connecting address, not a client-supplied forwarding chain.
+  const network = verificationSource(request.headers.get('CF-Connecting-IP'));
+  const digest = await crypto.subtle.sign(
+    'HMAC',
+    await signer(),
+    encoder.encode(`verify-rate:${network}`)
+  );
+  const source = Buffer.from(digest).toString('hex');
+  const d = db();
+  const table = licenseVerificationLimits;
+  const reset = sql`${table.windowStartedAt} <= statement_timestamp() - interval '1 minute'`;
+  const take = d
+    .insert(table)
+    .values({ source })
+    .onConflictDoUpdate({
+      target: table.source,
+      set: {
+        windowStartedAt: sql`case when ${reset} then statement_timestamp() else ${table.windowStartedAt} end`,
+        requests: sql`case when ${reset} then 1 else ${table.requests} + 1 end`,
+      },
+      setWhere: sql`${reset} or ${table.requests} < ${VERIFICATION_LIMIT}`,
+    })
+    .returning({ requests: table.requests });
+
+  // Occasionally prune stale, opaque buckets without touching the current one.
+  if (Math.random() < 1 / 64) {
+    const [rows] = await d.batch([
+      take,
+      d.delete(table).where(sql`${table.source} in (
+        select ${table.source} from ${table}
+        where ${table.windowStartedAt} < statement_timestamp() - interval '1 hour'
+          and ${table.source} <> ${source}
+        order by ${table.windowStartedAt}
+        limit 1000 for update skip locked
+      )`),
+    ]);
+    return rows.length > 0;
+  }
+  return (await take).length > 0;
+}
+
 export async function validateLicenseKey(key: string) {
   const [, id, signature] = keyFormat.exec(key) ?? [];
   if (!id || !signature) return { valid: false as const };
@@ -272,14 +342,25 @@ export async function validateLicenseKey(key: string) {
   );
   if (!ok) return { valid: false as const };
   const [row] = await db()
-    .select({ license: licenses, status: paymentOrders.status })
+    .select({
+      kind: licenses.kind,
+      expiresAt: licenses.expiresAt,
+      revokedAt: licenses.revokedAt,
+      status: paymentOrders.status,
+    })
     .from(licenses)
     .leftJoin(paymentOrders, eq(licenses.orderId, paymentOrders.id))
     .where(eq(licenses.id, normalized));
-  if (!row || (row.license.kind === 'premium' && row.status !== 'paid'))
+  if (!row || row.revokedAt) return { valid: false as const };
+  if (row.expiresAt && row.expiresAt.getTime() <= Date.now())
     return { valid: false as const };
-  const { active, kind, expiresAt } = details(row.license);
-  return active
-    ? { valid: true as const, kind, expiresAt }
-    : { valid: false as const };
+  if (row.kind === 'trial' && row.expiresAt)
+    return {
+      valid: true as const,
+      kind: 'trial' as const,
+      expiresAt: row.expiresAt.toISOString(),
+    };
+  if (row.kind === 'premium' && row.status === 'paid')
+    return { valid: true as const, kind: 'lifetime' as const, expiresAt: null };
+  return { valid: false as const };
 }
