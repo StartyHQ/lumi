@@ -7,6 +7,7 @@ Lumi is a license storefront for a Dynamic Island for Windows app. This website 
 ## Plans and prices
 
 The lifetime license costs $9.99 USD as a one-time purchase. It does not expire and does not renew.
+Choose “Buy lifetime license” in the “Lifetime $9.99” row on Home to go straight to checkout when signed in. If you’re signed out, sign up or sign in first, then buy from the lifetime section in My licenses. You don’t need to start a trial.
 
 ## Trial
 

@@ -1,13 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import {
-  Activity,
-  Check,
-  CloudSun,
-  KeyRound,
-  Music2,
-  Timer,
-} from 'lucide-react';
+import { Activity, CloudSun, Music2 } from 'lucide-react';
 
 import { LumiCheckoutButton } from '@/components/lumi-checkout-button';
 import { LumiDesktopStory } from '@/components/lumi-desktop-story';
@@ -108,25 +101,6 @@ function Home() {
       {' lifetime'}
     </span>
   );
-  const trial = (variant: 'default' | 'outline' = 'default') =>
-    viewer ? (
-      <Link
-        to={canClaimTrial ? '/' : '/licenses'}
-        hash={canClaimTrial ? 'trial-offer' : undefined}
-        className={buttonVariants({ size: 'xl', variant })}
-      >
-        {canClaimTrial ? 'Go to trial offer' : 'My licenses'}
-      </Link>
-    ) : (
-      <Link
-        to="/sign-up"
-        search={{ next: '/#trial-offer' }}
-        className={buttonVariants({ size: 'xl', variant })}
-      >
-        Start free trial
-      </Link>
-    );
-
   return (
     <LumiFrame>
       <main>
@@ -205,56 +179,60 @@ function Home() {
 
         <section
           id="pricing"
-          className="mx-auto max-w-[1168px] scroll-mt-8 px-5 pt-20 pb-12 sm:px-6 sm:pt-28 sm:pb-16"
+          aria-label="License offers"
+          className="mx-auto max-w-[1168px] scroll-mt-8 px-5 pt-16 pb-8 sm:px-6 sm:pt-20 sm:pb-10"
         >
-          <h2 className="font-heading text-lumi-section leading-none font-semibold tracking-[-0.065em]">
-            Try it or keep it
-          </h2>
-          <div className="mt-8 grid items-stretch gap-6 md:grid-cols-2">
-            <article className="flex flex-col items-start rounded-lumi-panel border bg-card p-6 sm:p-9">
-              <h3 className="inline-flex items-center gap-3 text-lg font-semibold">
-                <Timer className="size-5 text-lumi-blue" /> Free trial
-              </h3>
-              <p className="mt-5 text-5xl font-semibold tracking-[-0.07em]">
-                $0
-              </p>
-              <ul className="mt-6 mb-8 grid gap-3 text-muted-foreground">
-                <li className="flex items-center gap-3">
-                  <Check className="size-4 shrink-0 text-lumi-blue" /> 3 days
-                  from the moment you get your key
-                </li>
-                <li className="flex items-center gap-3">
-                  <Check className="size-4 shrink-0 text-lumi-blue" /> No card
-                  and no automatic charge
-                </li>
-              </ul>
-              <div className="mt-auto">{trial('outline')}</div>
-            </article>
-            <article className="flex flex-col items-start rounded-lumi-panel border border-lumi-blue/40 bg-card p-6 sm:p-9">
-              <h3 className="inline-flex items-center gap-3 text-lg font-semibold">
-                <KeyRound className="size-5 text-lumi-blue" /> Lifetime license
-              </h3>
-              <p className="mt-5 flex items-baseline gap-2">
-                <span className="text-5xl font-semibold tracking-[-0.07em]">
-                  {PRICE}
-                </span>
-                <span className="text-sm text-muted-foreground">USD, once</span>
-              </p>
-              <ul className="mt-6 mb-8 grid gap-3 text-muted-foreground">
-                <li className="flex items-center gap-3">
-                  <Check className="size-4 shrink-0 text-lumi-blue" /> A premium
-                  key that doesn’t expire
-                </li>
-                <li className="flex items-center gap-3">
-                  <Check className="size-4 shrink-0 text-lumi-blue" /> No
-                  subscription or renewal
-                </li>
-              </ul>
-              <div className="mt-auto">
-                <LumiCheckoutButton />
+          <div className="divide-y border-y">
+            <article className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-4 sm:gap-6">
+              <div>
+                <h2 className="font-heading text-lg font-semibold">
+                  Free trial
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  3 days, no card required
+                </p>
               </div>
+              {!viewer ? (
+                <Link
+                  to="/sign-up"
+                  search={{ next: '/#trial-offer' }}
+                  className={buttonVariants({ size: 'lg', variant: 'outline' })}
+                >
+                  Start free trial
+                </Link>
+              ) : canClaimTrial ? (
+                <Link
+                  to="/"
+                  hash="trial-offer"
+                  className={buttonVariants({ size: 'lg', variant: 'outline' })}
+                >
+                  Go to trial offer
+                </Link>
+              ) : trialOffer?.usedTrial ? (
+                <span className="text-sm text-muted-foreground">
+                  Trial used
+                </span>
+              ) : null}
+            </article>
+            <article className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-4 sm:gap-6">
+              <div>
+                <h2 className="font-heading text-lg font-semibold">
+                  Lifetime {PRICE}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  One payment in USD, no expiry
+                </p>
+              </div>
+              <LumiCheckoutButton size="lg" />
             </article>
           </div>
+          <Link
+            to="/licenses"
+            preload={false}
+            className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            My licenses
+          </Link>
         </section>
 
         <section

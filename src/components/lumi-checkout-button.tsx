@@ -9,10 +9,12 @@ import { openStripePage } from '@/lib/open-stripe-page';
 import { errorMessage } from '@/lib/public-error';
 
 export function LumiCheckoutButton({
+  size = 'xl',
   variant = 'default',
   label = 'Buy lifetime license',
   describedBy,
 }: {
+  size?: 'lg' | 'xl';
   variant?: 'default' | 'outline';
   label?: ReactNode;
   describedBy?: string;
@@ -24,7 +26,7 @@ export function LumiCheckoutButton({
       <Link
         to="/sign-up"
         search={{ next: '/licenses#lifetime' }}
-        className={buttonVariants({ size: 'xl', variant })}
+        className={buttonVariants({ size, variant })}
         aria-describedby={describedBy}
       >
         {label}
@@ -33,7 +35,7 @@ export function LumiCheckoutButton({
   }
   return (
     <Button
-      size="xl"
+      size={size}
       variant={variant}
       loading={busy}
       aria-describedby={describedBy}
