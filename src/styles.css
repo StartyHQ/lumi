@@ -1,5 +1,6 @@
-/* Hallmark · reference: Nusa Labs, GodotHub pixel texture · modern-minimal · shape: centered stage · signature: a waking mascot over blue dither and a pinned Windows island · job: try and buy */
-/* Critique: dim the texture under the offer; keep the desktop island anchored while the screens change. */
+/* Hallmark · reference: Nusa Labs, GodotHub pixel texture · modern-minimal · shape: centered stage · signature: a waking mascot over blue dither and a pinned floating Windows dock · job: try and buy */
+/* Critique: keep wallpaper visible above the dock; hold the expanded dock still as its screens change. */
+/* Waive F24: the requested thin rim and soft shadow distinguish the dock from the wallpaper. */
 @import 'tailwindcss' source('.');
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
@@ -93,8 +94,18 @@
   --lumi-blue: #7fb2ff; /* Brand mark, links and license status. */
   --lumi-panel-radius: calc(
     var(--radius) * 2.5
-  ); /* Large artwork, island, pricing and license panels. */
-  --lumi-mascot-radius: 4rem; /* Soft capsule silhouette of the island mascot. */
+  ); /* Large artwork, pricing and license panels. */
+  --lumi-dock-pill-radius: 999px; /* Fully rounded hero mascot and compact dock. */
+  --lumi-dock-open-radius: clamp(
+    2rem,
+    6vw,
+    2.75rem
+  ); /* Rounded corners with room for the expanded dock’s controls. */
+  --lumi-dock-gap: 1rem; /* Wallpaper visible between the desktop top and the dock. */
+  --lumi-wallpaper-reveal: 12svh; /* Initial top and bottom inset of the desktop wallpaper. */
+  --lumi-dock-border: #c9e9ff33; /* Thin rim on the compact and expanded dock. */
+  --lumi-dock-shadow:
+    0 0.25rem 0.75rem #03081638, 0 0.75rem 2rem #03081652; /* Soft lift below the floating dock. */
   --lumi-ink: #080b13; /* Mascot face and the expanded island. */
   --lumi-halo: #2459c040; /* Soft light immediately behind the mascot. */
   --lumi-eye: #c9e9ff; /* The mascot’s illuminated eyes. */
@@ -382,9 +393,15 @@
     align-items: center;
     justify-content: center;
     gap: clamp(0.9rem, 2vw, 1.45rem);
-    border: 1px solid var(--input);
-    border-radius: var(--lumi-mascot-radius);
+    border-radius: var(--lumi-dock-pill-radius);
     background: linear-gradient(160deg, var(--muted), var(--lumi-ink) 65%);
+  }
+
+  .lumi-mascot,
+  .lumi-dock-shell::before,
+  .lumi-dock-shell::after {
+    border: 1px solid var(--lumi-dock-border);
+    box-shadow: var(--lumi-dock-shadow);
   }
 
   .lumi-mascot-eye,
@@ -447,7 +464,7 @@
 
   .lumi-dock {
     position: absolute;
-    inset: 0.9rem 0.75rem auto;
+    inset: var(--lumi-dock-gap) max(1rem, 6%) auto;
     display: grid;
     justify-items: center;
   }
@@ -462,8 +479,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    border: 1px solid var(--input);
-    border-radius: var(--lumi-panel-radius);
+    border-radius: var(--lumi-dock-open-radius);
     background: var(--lumi-ink);
     content: '';
   }
@@ -475,8 +491,7 @@
     width: 8.5rem;
     height: 2.25rem;
     margin-inline: auto;
-    border: 1px solid var(--input);
-    border-radius: var(--button-radius);
+    border-radius: var(--lumi-dock-pill-radius);
     background: var(--lumi-ink);
     opacity: 0;
     content: '';
@@ -564,15 +579,18 @@
 
     [data-scroll='true'] .lumi-wallpaper {
       clip-path: inset(
-        calc(12% * var(--desktop-inset, 1))
+        calc(var(--lumi-wallpaper-reveal) * var(--desktop-inset, 1))
           calc(max(10%, (100% - 70rem) / 2) * var(--desktop-inset, 1))
-          calc(12% * var(--desktop-inset, 1)) round
+          calc(var(--lumi-wallpaper-reveal) * var(--desktop-inset, 1)) round
           calc(var(--lumi-panel-radius) * var(--desktop-inset, 1))
       );
     }
 
     [data-scroll='true'] .lumi-dock {
-      inset-block-start: calc(12svh + 0.9rem);
+      /* Follow the wallpaper during its opening reveal, then stay put for every chapter. */
+      transform: translateY(
+        calc(var(--lumi-wallpaper-reveal) * var(--desktop-inset, 1))
+      );
     }
 
     [data-scroll='true'] .lumi-dock-shell::before,
