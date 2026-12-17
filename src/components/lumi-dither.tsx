@@ -62,7 +62,7 @@ void main() {
   float ordered = (4.0 * bayer2(cell) + bayer2(floor(cell * 0.5))) / 16.0;
   float on = step(0.1 + 0.82 * ordered, density + 0.9 * push);
   float heat = smoothstep(0.27, 0.52, push);
-  float alpha = on * mix(0.6, 0.94, heat);
+  float alpha = on * mix(0.36, 0.72, heat);
   gl_FragColor = vec4(mix(uBlue, uHot, heat) * alpha, alpha);
 }
 `;
@@ -194,7 +194,7 @@ export function LumiDither() {
             lastFrame === null ? 0 : Math.min(0.05, (now - lastFrame) / 1000);
           lastFrame = now;
           if (dirty) {
-            const { width, height } = hero.getBoundingClientRect();
+            const { width, height } = canvas.getBoundingClientRect();
             const scale = Math.max(
               cellSize,
               Math.ceil(Math.sqrt((width * height) / maxCells))
@@ -294,7 +294,7 @@ export function LumiDither() {
         else pause();
       });
       function positionOf(event: PointerEvent) {
-        const rect = hero.getBoundingClientRect();
+        const rect = canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return null;
         return {
           x: ((event.clientX - rect.left) * canvas.width) / rect.width,
@@ -341,7 +341,7 @@ export function LumiDither() {
         dirty = true;
         schedule();
       };
-      resize.observe(hero);
+      resize.observe(canvas);
       observer.observe(hero);
       hero.addEventListener('pointermove', move, { passive: true });
       hero.addEventListener('pointerdown', press, { passive: true });

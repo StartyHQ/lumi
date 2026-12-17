@@ -110,8 +110,9 @@
   --lumi-halo: #2459c040; /* Soft light immediately behind the mascot. */
   --lumi-eye: #c9e9ff; /* The mascot’s illuminated eyes. */
   --lumi-eye-halo: #4d9cff8c; /* The eyes’ small blue glow. */
-  --lumi-dither: #68a2ff; /* Windows-blue base pixels for the hero’s dark dither. */
-  --lumi-dither-hot: #d6e5ff; /* Near-white blue at the bright centre of the hero’s trail and ripples. */
+  --lumi-nav-height: 4rem; /* Header height and the dither’s extension behind it on Home. */
+  --lumi-dither: #3564aa; /* Low-light Windows-blue pixels in the resting cloud. */
+  --lumi-dither-hot: #4f84cb; /* Muted Windows blue for the cursor trail and click ripples. */
   --lumi-trial-note: #ff9c9c; /* Handwritten trial message on the dark canvas. */
   --lumi-trial-strike: #a31930; /* Red stroke across the price on the blue button. */
   --lumi-hand:
@@ -377,10 +378,10 @@
 
   .lumi-dither {
     position: absolute;
-    inset: 0;
+    inset: auto 0 0;
     z-index: -1;
     width: 100%;
-    height: 100%;
+    height: calc(100% + var(--lumi-nav-height));
     image-rendering: crisp-edges;
     image-rendering: pixelated;
     pointer-events: none;

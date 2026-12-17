@@ -40,10 +40,8 @@ export function LumiFrame({
   }
   return (
     <div className="flex min-h-svh flex-col">
-      <header
-        className={cn('relative border-b', { 'border-transparent': !account })}
-      >
-        <div className="mx-auto flex min-h-16 max-w-[1168px] items-center justify-between gap-3 px-5 sm:px-6">
+      <header className={cn('relative', account ? 'border-b' : 'z-10')}>
+        <div className="mx-auto flex min-h-(--lumi-nav-height) max-w-[1168px] items-center justify-between gap-3 px-5 sm:px-6">
           <Link
             to="/"
             aria-label="Lumi home"
