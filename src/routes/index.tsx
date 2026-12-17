@@ -117,12 +117,10 @@ function Home() {
             <span className="lumi-mascot-eye" />
             <span className="lumi-mascot-eye" />
           </div>
-          <Reveal>
-            <h1 className="mx-auto max-w-[1168px] font-heading text-lumi-hero leading-[0.98] font-bold tracking-[-0.075em] text-balance">
-              A Dynamic Island
-              <br className="hidden sm:block" /> for Windows
-            </h1>
-          </Reveal>
+          <h1 className="lumi-headline mx-auto max-w-[1168px] font-heading text-lumi-hero leading-[0.98] font-bold tracking-[-0.075em] text-balance">
+            A Dynamic Island
+            <br className="hidden sm:block" /> for Windows
+          </h1>
           <Reveal delay={90}>
             <p className="mx-auto mt-6 max-w-[560px] text-lg leading-[1.45] text-balance text-muted-foreground sm:mt-7 sm:text-[23px]">
               Try Lumi free for 3 days. Keep it for {PRICE} USD.

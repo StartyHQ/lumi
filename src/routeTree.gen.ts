@@ -16,6 +16,8 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt';
 import { Route as SignInRouteImport } from './routes/sign-in';
 import { Route as SignUpRouteImport } from './routes/sign-up';
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml';
+import { Route as SupportRouteImport } from './routes/support';
+import { Route as SupportInboxRouteImport } from './routes/support-inbox';
 import { Route as ApiARouteImport } from './routes/api/a';
 import { Route as ApiAgentChatRouteImport } from './routes/api/agent-chat';
 import { Route as ApiTryRouteImport } from './routes/api/try';
@@ -60,6 +62,16 @@ const SignUpRoute = SignUpRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SupportInboxRoute = SupportInboxRouteImport.update({
+  id: '/support-inbox',
+  path: '/support-inbox',
   getParentRoute: () => rootRouteImport,
 } as any);
 const ApiARoute = ApiARouteImport.update({
@@ -121,6 +133,8 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute;
   '/sign-up': typeof SignUpRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
+  '/support': typeof SupportRoute;
+  '/support-inbox': typeof SupportInboxRoute;
   '/api/a': typeof ApiARoute;
   '/api/agent-chat': typeof ApiAgentChatRoute;
   '/api/try': typeof ApiTryRoute;
@@ -140,6 +154,8 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute;
   '/sign-up': typeof SignUpRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
+  '/support': typeof SupportRoute;
+  '/support-inbox': typeof SupportInboxRoute;
   '/api/a': typeof ApiARoute;
   '/api/agent-chat': typeof ApiAgentChatRoute;
   '/api/try': typeof ApiTryRoute;
@@ -160,6 +176,8 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute;
   '/sign-up': typeof SignUpRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
+  '/support': typeof SupportRoute;
+  '/support-inbox': typeof SupportInboxRoute;
   '/api/a': typeof ApiARoute;
   '/api/agent-chat': typeof ApiAgentChatRoute;
   '/api/try': typeof ApiTryRoute;
@@ -181,6 +199,8 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
+    | '/support'
+    | '/support-inbox'
     | '/api/a'
     | '/api/agent-chat'
     | '/api/try'
@@ -200,6 +220,8 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
+    | '/support'
+    | '/support-inbox'
     | '/api/a'
     | '/api/agent-chat'
     | '/api/try'
@@ -219,6 +241,8 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
+    | '/support'
+    | '/support-inbox'
     | '/api/a'
     | '/api/agent-chat'
     | '/api/try'
@@ -239,6 +263,8 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute;
   SignUpRoute: typeof SignUpRoute;
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
+  SupportRoute: typeof SupportRoute;
+  SupportInboxRoute: typeof SupportInboxRoute;
   ApiARoute: typeof ApiARoute;
   ApiAgentChatRoute: typeof ApiAgentChatRoute;
   ApiTryRoute: typeof ApiTryRoute;
@@ -300,6 +326,20 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml';
       fullPath: '/sitemap.xml';
       preLoaderRoute: typeof SitemapDotxmlRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/support': {
+      id: '/support';
+      path: '/support';
+      fullPath: '/support';
+      preLoaderRoute: typeof SupportRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/support-inbox': {
+      id: '/support-inbox';
+      path: '/support-inbox';
+      fullPath: '/support-inbox';
+      preLoaderRoute: typeof SupportInboxRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/api/a': {
@@ -383,6 +423,8 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SupportRoute: SupportRoute,
+  SupportInboxRoute: SupportInboxRoute,
   ApiARoute: ApiARoute,
   ApiAgentChatRoute: ApiAgentChatRoute,
   ApiTryRoute: ApiTryRoute,

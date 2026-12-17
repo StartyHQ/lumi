@@ -1,6 +1,7 @@
 // The app's tables, as Drizzle definitions: see "Database" in AGENTS.md.
 import { sql } from 'drizzle-orm';
 import {
+  index,
   integer,
   pgTable,
   text,
@@ -13,6 +14,38 @@ import { users } from './auth-users';
 import { paymentOrders } from './payments';
 
 export * from './payments';
+
+export const supportRequests = pgTable(
+  'support_requests',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    subject: text().notNull(),
+    message: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    archivedAt: timestamp({ withTimezone: true }),
+  },
+  (table) => [
+    index('support_requests_customer').on(table.userId, table.createdAt),
+  ]
+);
+
+export const supportReplies = pgTable(
+  'support_replies',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    requestId: uuid()
+      .notNull()
+      .references(() => supportRequests.id, { onDelete: 'cascade' }),
+    message: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('support_replies_thread').on(table.requestId, table.createdAt),
+  ]
+);
 
 export const licenses = pgTable(
   'licenses',

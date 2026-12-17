@@ -1,5 +1,9 @@
 // This app's own events; AGENTS.md ("Analytics") shows how to add one.
 export const appEvents = {
+  support_request_sent: {
+    from: 'server',
+    about: 'A customer sent a question to Lumi support.',
+  },
   trial_issued: {
     from: 'server',
     about: 'A verified account received its free trial license.',

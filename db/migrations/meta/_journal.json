@@ -15,6 +15,13 @@
       "when": 1797511113285,
       "tag": "0001_license_revocation",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797512593991,
+      "tag": "0002_add_support_inbox",
+      "breakpoints": true
     }
   ]
 }

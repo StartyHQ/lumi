@@ -113,6 +113,8 @@
   --lumi-nav-height: 4rem; /* Header height and the dither’s extension behind it on Home. */
   --lumi-dither: #3564aa; /* Low-light Windows-blue pixels in the resting cloud. */
   --lumi-dither-hot: #4f84cb; /* Muted Windows blue for the cursor trail and click ripples. */
+  --lumi-headline: #ffffff; /* Full-brightness text over the interactive hero dither. */
+  --lumi-headline-shadow: 0 1px 9px #050608d9; /* Dark separation between headline letters and bright pixels. */
   --lumi-trial-note: #ff9c9c; /* Handwritten trial message on the dark canvas. */
   --lumi-trial-strike: #a31930; /* Red stroke across the price on the blue button. */
   --lumi-hand:
@@ -385,6 +387,11 @@
     image-rendering: crisp-edges;
     image-rendering: pixelated;
     pointer-events: none;
+  }
+
+  .lumi-headline {
+    color: var(--lumi-headline);
+    text-shadow: var(--lumi-headline-shadow);
   }
 
   .lumi-mascot {

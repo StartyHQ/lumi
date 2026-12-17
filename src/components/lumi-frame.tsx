@@ -1,6 +1,12 @@
 import { Link, useRouteContext } from '@tanstack/react-router';
 import { cn } from 'cn';
-import { ChevronDown, KeyRound, LogOut } from 'lucide-react';
+import {
+  ChevronDown,
+  Inbox,
+  KeyRound,
+  LogOut,
+  MessageSquare,
+} from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
 import { Logo } from '@/components/logo';
@@ -89,6 +95,18 @@ export function LumiFrame({
                 >
                   <KeyRound /> My licenses
                 </DropdownMenuItem>
+                <DropdownMenuItem
+                  render={<Link to="/support" preload={false} />}
+                >
+                  <MessageSquare /> License support
+                </DropdownMenuItem>
+                {viewer.isOwner && (
+                  <DropdownMenuItem
+                    render={<Link to="/support-inbox" preload={false} />}
+                  >
+                    <Inbox /> Support inbox
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={() => void signOut()}>
                   <LogOut /> Sign out
                 </DropdownMenuItem>
@@ -143,6 +161,13 @@ export function LumiFrame({
               className="inline-flex min-h-11 items-center hover:text-foreground"
             >
               My licenses
+            </Link>
+            <Link
+              to="/support"
+              preload={false}
+              className="inline-flex min-h-11 items-center hover:text-foreground"
+            >
+              Support
             </Link>
             <PrivacyChoices className="min-h-11 hover:text-foreground" />
           </nav>
