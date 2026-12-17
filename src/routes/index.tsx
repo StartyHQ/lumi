@@ -31,7 +31,7 @@ import { errorMessage } from '@/lib/public-error';
 
 export const Route = createFileRoute('/')({
   loader: ({ context }) =>
-    context.viewer ? getHeroTrialOffer().catch(() => false) : false,
+    context.viewer ? getHeroTrialOffer().catch(() => null) : null,
   headers: () => ({ 'Cache-Control': 'private, no-store' }),
   component: Home,
 });
@@ -76,7 +76,9 @@ const questions = [
 function Home() {
   const { viewer } = Route.useRouteContext();
   const trialOffer = Route.useLoaderData();
-  const showTrial = viewer && trialOffer;
+  const canClaimTrial = viewer && trialOffer?.canClaimTrial;
+  const showTrialNote = !viewer || trialOffer?.usedTrial !== true;
+  const noteId = showTrialNote ? 'hero-trial-note' : undefined;
   const navigate = useNavigate();
   const claim = useMutation({
     mutationFn: () => claimHomepageTrial(),
@@ -84,15 +86,36 @@ function Home() {
     onError: (error) =>
       toast.add({ type: 'error', title: errorMessage(error) }),
   });
-  const heroLabel = `${PRICE} lifetime`;
+  const heroLabel = (
+    <span>
+      <span className="lumi-offer-price">
+        {PRICE}
+        {showTrialNote && (
+          <svg
+            className="lumi-trial-wave size-full"
+            viewBox="0 0 48 22"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M1 13 C5 13 5 8 9 8 S14 14 18 14 S23 8 27 8 S32 14 36 14 S42 8 47 8"
+              pathLength="1"
+            />
+          </svg>
+        )}
+      </span>
+      {' lifetime'}
+    </span>
+  );
   const trial = (variant: 'default' | 'outline' = 'default') =>
     viewer ? (
       <Link
-        to={showTrial ? '/' : '/licenses'}
-        hash={showTrial ? 'trial-offer' : undefined}
+        to={canClaimTrial ? '/' : '/licenses'}
+        hash={canClaimTrial ? 'trial-offer' : undefined}
         className={buttonVariants({ size: 'xl', variant })}
       >
-        {showTrial ? 'Go to trial offer' : 'My licenses'}
+        {canClaimTrial ? 'Go to trial offer' : 'My licenses'}
       </Link>
     ) : (
       <Link
@@ -131,35 +154,25 @@ function Home() {
               id="trial-offer"
               className="mx-auto mt-10 flex min-h-16 scroll-mt-24 items-end justify-center"
             >
-              {showTrial ? (
-                <Button
-                  size="xl"
-                  loading={claim.isPending}
-                  onClick={() => claim.mutate()}
-                  aria-label="free 3 day trial"
-                  className="relative"
-                >
-                  <span className="lumi-offer-note" aria-hidden="true">
+              <div className="relative">
+                {showTrialNote && (
+                  <span id={noteId} className="lumi-offer-note">
                     free 3 day trial
                   </span>
-                  <span className="lumi-offer-price" aria-hidden="true">
+                )}
+                {canClaimTrial ? (
+                  <Button
+                    size="xl"
+                    loading={claim.isPending}
+                    onClick={() => claim.mutate()}
+                    aria-describedby={noteId}
+                  >
                     {heroLabel}
-                    <svg
-                      className="lumi-trial-wave size-full"
-                      viewBox="0 0 144 22"
-                      preserveAspectRatio="none"
-                      focusable="false"
-                    >
-                      <path
-                        d="M2 14 C8 14 9 6 16 6 S24 16 32 16 S40 6 48 6 S56 16 64 16 S72 6 80 6 S88 16 96 16 S104 6 112 6 S120 16 128 16 S136 7 142 7"
-                        pathLength="1"
-                      />
-                    </svg>
-                  </span>
-                </Button>
-              ) : (
-                <LumiCheckoutButton label={heroLabel} />
-              )}
+                  </Button>
+                ) : (
+                  <LumiCheckoutButton label={heroLabel} describedBy={noteId} />
+                )}
+              </div>
             </div>
           </Reveal>
         </section>

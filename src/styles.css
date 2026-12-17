@@ -428,17 +428,19 @@
 
   .lumi-offer-note {
     position: absolute;
-    inset: auto 0 calc(100% + 0.35rem);
+    inset: auto auto calc(100% + 0.35rem) 50%;
     color: var(--lumi-trial-note);
     font-family: var(--lumi-hand);
     font-size: 1.55rem;
     font-weight: 650;
     line-height: 1;
-    transform: rotate(-6deg);
+    white-space: nowrap;
+    transform: translateX(-50%) rotate(-6deg);
   }
 
   .lumi-offer-price {
     position: relative;
+    display: inline-block;
   }
 
   .lumi-trial-wave {

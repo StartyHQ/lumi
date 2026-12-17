@@ -1,5 +1,6 @@
 import { useRouteContext, Link } from '@tanstack/react-router';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
@@ -10,9 +11,11 @@ import { errorMessage } from '@/lib/public-error';
 export function LumiCheckoutButton({
   variant = 'default',
   label = 'Buy lifetime license',
+  describedBy,
 }: {
   variant?: 'default' | 'outline';
-  label?: string;
+  label?: ReactNode;
+  describedBy?: string;
 }) {
   const { viewer } = useRouteContext({ from: '__root__' });
   const [busy, setBusy] = useState(false);
@@ -22,6 +25,7 @@ export function LumiCheckoutButton({
         to="/sign-up"
         search={{ next: '/licenses#lifetime' }}
         className={buttonVariants({ size: 'xl', variant })}
+        aria-describedby={describedBy}
       >
         {label}
       </Link>
@@ -32,6 +36,7 @@ export function LumiCheckoutButton({
       size="xl"
       variant={variant}
       loading={busy}
+      aria-describedby={describedBy}
       onClick={() => {
         setBusy(true);
         void openStripePage(() => startLumiCheckout())

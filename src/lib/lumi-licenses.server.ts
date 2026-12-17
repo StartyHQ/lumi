@@ -94,16 +94,16 @@ async function findOrder(userId: string, status: Order['status']) {
   return orders.find(isLumiOrder);
 }
 
-export async function viewerHasTrialOffer() {
+export async function viewerTrialStatus() {
   const user = await currentUser();
-  if (!user) return false;
+  if (!user) return null;
   const [trial, paid] = await Promise.all([
     db().query.licenses.findFirst({
       where: and(eq(licenses.userId, user.id), eq(licenses.kind, 'trial')),
     }),
     findOrder(user.id, 'paid'),
   ]);
-  return !paid && !trial;
+  return { usedTrial: Boolean(trial), canClaimTrial: !paid && !trial };
 }
 
 async function issuePremium(order: Order, userId: string) {

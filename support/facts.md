@@ -12,6 +12,8 @@ The lifetime license costs $9.99 USD as a one-time purchase. It does not expire 
 
 One free 72-hour trial is available per verified account. It starts when an eligible signed-in customer selects the free trial offer on the homepage. Signing in or opening My licenses does not start the trial. No card is required and the trial does not turn into a paid license automatically.
 
+The homepage offer reads “$9.99 lifetime,” with a red strike through the price and a handwritten “free 3 day trial” note above it. The strike and note are hidden after the account has claimed a trial. For eligible signed-in customers, selecting this offer starts their trial. Signed-out visitors can use “Start free trial” in the Free trial section to sign up and return to the offer.
+
 ## Account
 
 My licenses (/licenses) shows keys and their status for the signed-in account. Use the account that claimed the trial or made the purchase. Revocation is permanent and does not issue a replacement or refund.
