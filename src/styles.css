@@ -1,9 +1,10 @@
-/* Hallmark · reference: Nusa Labs · modern-minimal · shape: centered stage · signature: blue island concept · job: try and buy */
-/* Critique: keep the headline and actions before the fold; put the notch at the top edge of the artwork. */
+/* Hallmark · reference: Nusa Labs · modern-minimal · shape: centered stage · signature: a waking mascot and a pinned Windows island · job: try and buy */
+/* Critique: keep the offer above the fold and give the desktop room to take over the viewport. */
 @import 'tailwindcss' source('.');
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/caveat';
 @import 'streamdown/styles.css';
 @source '../node_modules/streamdown/dist/*.js';
 
@@ -91,6 +92,17 @@
   --ring: #f5f5f7;
   --lumi-blue: #7fb2ff; /* Brand mark, links and license status. */
   --lumi-panel-radius: 30px; /* Desktop artwork and pricing panels. */
+  --lumi-mascot-radius: 4rem; /* Soft capsule silhouette of the island mascot. */
+  --lumi-ink: #080b13; /* Mascot face and the expanded island. */
+  --lumi-halo: #2459c040; /* Soft light immediately behind the mascot. */
+  --lumi-eye: #c9e9ff; /* The mascot’s illuminated eyes. */
+  --lumi-eye-halo: #4d9cff8c; /* The eyes’ small blue glow. */
+  --lumi-trial-note: #ff9c9c; /* Handwritten trial message on the dark canvas. */
+  --lumi-trial-strike: #a31930; /* Red stroke across the price on the blue button. */
+  --lumi-hand:
+    'Caveat Variable', cursive; /* Handwriting used only for the trial message. */
+  --lumi-eye-duration: 1.05s; /* A single slow wake-up in the hero. */
+  --lumi-record-duration: 18s; /* Rotating sleeve in the silent music demo. */
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -297,6 +309,226 @@
       animation: scroll-part linear both;
       animation-timeline: scroll(root);
       animation-range: 0 70vh;
+    }
+  }
+}
+
+@keyframes lumi-wake {
+  0%,
+  26% {
+    transform: scaleY(0.12);
+  }
+  74% {
+    transform: scaleY(1.09);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes lumi-record-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@layer base {
+  .lumi-hero {
+    background: radial-gradient(
+      ellipse 22rem 13rem at 50% 5rem,
+      var(--lumi-halo),
+      transparent 100%
+    );
+  }
+
+  .lumi-mascot {
+    display: flex;
+    width: clamp(9rem, 18vw, 14.5rem);
+    aspect-ratio: 2.4;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.9rem, 2vw, 1.45rem);
+    border: 1px solid var(--input);
+    border-radius: var(--lumi-mascot-radius);
+    background: linear-gradient(160deg, var(--muted), var(--lumi-ink) 65%);
+  }
+
+  .lumi-mascot-eye,
+  .lumi-dock-eye {
+    width: clamp(0.55rem, 1.1vw, 0.9rem);
+    height: clamp(1.2rem, 2.4vw, 2rem);
+    border-radius: var(--radius);
+    background: var(--lumi-eye);
+    box-shadow: 0 0 1rem var(--lumi-eye-halo);
+  }
+
+  .lumi-dock-eye {
+    width: 0.3rem;
+    height: 0.65rem;
+  }
+
+  .lumi-offer-note {
+    position: absolute;
+    inset: auto 0 calc(100% + 0.35rem);
+    color: var(--lumi-trial-note);
+    font-family: var(--lumi-hand);
+    font-size: 1.55rem;
+    font-weight: 650;
+    line-height: 1;
+    transform: rotate(-6deg);
+  }
+
+  .lumi-offer-price {
+    position: relative;
+  }
+
+  .lumi-offer-price::after {
+    position: absolute;
+    inset: 52% -0.25rem auto;
+    height: 2px;
+    border-radius: var(--radius);
+    background: var(--lumi-trial-strike);
+    content: '';
+    transform: rotate(-8deg);
+  }
+
+  .lumi-desktop-stage {
+    position: relative;
+    isolation: isolate;
+    min-height: 31rem;
+    background: var(--background);
+  }
+
+  .lumi-wallpaper {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .lumi-dock {
+    position: absolute;
+    inset: 0.9rem 0.75rem auto;
+    display: grid;
+    justify-items: center;
+  }
+
+  .lumi-dock-shell {
+    position: relative;
+    width: min(100%, 30rem);
+    isolation: isolate;
+  }
+
+  .lumi-dock-shell::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--input);
+    border-radius: var(--lumi-panel-radius);
+    background: var(--lumi-ink);
+    content: '';
+  }
+
+  .lumi-dock-id {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2.25rem;
+  }
+
+  .lumi-dock-content {
+    min-height: 18.5rem;
+  }
+
+  .lumi-story-nav {
+    position: absolute;
+    inset: auto auto 1.25rem 50%;
+    width: max-content;
+    max-width: calc(100% - 1.5rem);
+    padding: 0.35rem;
+    transform: translateX(-50%);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-xl);
+    background: var(--lumi-ink);
+  }
+
+  .lumi-seek {
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .lumi-meter {
+    overflow: clip;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--muted);
+    color: var(--primary);
+  }
+  .lumi-meter::-webkit-progress-bar {
+    background: var(--muted);
+  }
+  .lumi-meter::-webkit-progress-value {
+    background: var(--primary);
+  }
+  .lumi-meter::-moz-progress-bar {
+    background: var(--primary);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lumi-mascot-eye {
+      animation: lumi-wake var(--lumi-eye-duration) var(--ease-reveal) both;
+    }
+
+    .lumi-record {
+      animation: lumi-record-turn var(--lumi-record-duration) linear infinite
+        paused;
+    }
+
+    .lumi-record[data-spinning='true'] {
+      animation-play-state: running;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-height: 570px) {
+    .lumi-desktop-track[data-scroll='true'] {
+      min-height: 402svh;
+    }
+
+    [data-scroll='true'] > .lumi-desktop-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+
+    [data-scroll='true'] .lumi-wallpaper {
+      clip-path: inset(
+        calc(12% * var(--desktop-inset, 1))
+          calc(max(10%, (100% - 70rem) / 2) * var(--desktop-inset, 1))
+          calc(12% * var(--desktop-inset, 1)) round
+          calc(var(--lumi-panel-radius) * var(--desktop-inset, 1))
+      );
+    }
+
+    [data-scroll='true'] .lumi-dock {
+      transform: translateY(calc(12svh * var(--desktop-inset, 1)));
+    }
+
+    [data-scroll='true'] .lumi-dock-shell::before {
+      clip-path: inset(
+        0 calc((50% - 4.25rem) * var(--island-inset, 1))
+          calc((100% - 2.25rem) * var(--island-inset, 1)) round
+          var(--lumi-panel-radius)
+      );
+    }
+
+    [data-scroll='true'] .lumi-dock-content {
+      opacity: calc(1 - var(--island-inset, 1));
+    }
+
+    [data-scroll='true'] [data-open='false'] .lumi-dock-content {
+      visibility: hidden;
+    }
+
+    [data-scroll='true'] .lumi-story-nav {
+      transform: translate(-50%, calc(-12svh * var(--desktop-inset, 1)));
     }
   }
 }

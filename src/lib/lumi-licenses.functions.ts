@@ -8,7 +8,15 @@ import {
   finishLicenseCheckout,
   getLicensesForViewer,
   issueTrialForViewer,
+  viewerHasTrialOffer,
 } from '@/lib/lumi-licenses.server';
+
+export const getHeroTrialOffer = createServerFn({ method: 'GET' }).handler(
+  () => {
+    setResponseHeader('Cache-Control', 'private, no-store');
+    return viewerHasTrialOffer();
+  }
+);
 
 export const getMyLicenses = createServerFn({ method: 'GET' }).handler(() => {
   setResponseHeader('Cache-Control', 'private, no-store');

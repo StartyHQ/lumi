@@ -4,20 +4,18 @@ import { useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { startLumiCheckout } from '@/lib/lumi-licenses.functions';
-import { PRICE } from '@/lib/lumi-offer';
 import { openStripePage } from '@/lib/open-stripe-page';
 import { errorMessage } from '@/lib/public-error';
 
 export function LumiCheckoutButton({
   variant = 'default',
-  short = false,
+  label = 'Buy lifetime license',
 }: {
   variant?: 'default' | 'outline';
-  short?: boolean;
+  label?: string;
 }) {
   const { viewer } = useRouteContext({ from: '__root__' });
   const [busy, setBusy] = useState(false);
-  const label = short ? `Buy lifetime — ${PRICE}` : 'Buy lifetime license';
   if (!viewer) {
     return (
       <Link

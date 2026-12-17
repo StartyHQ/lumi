@@ -1,7 +1,16 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Check, KeyRound, Timer } from 'lucide-react';
+import { cn } from 'cn';
+import {
+  Activity,
+  Check,
+  CloudSun,
+  KeyRound,
+  Music2,
+  Timer,
+} from 'lucide-react';
 
 import { LumiCheckoutButton } from '@/components/lumi-checkout-button';
+import { LumiDesktopStory } from '@/components/lumi-desktop-story';
 import { LumiFrame } from '@/components/lumi-frame';
 import { Reveal } from '@/components/reveal';
 import {
@@ -11,9 +20,32 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { buttonVariants } from '@/components/ui/button';
+import { getHeroTrialOffer } from '@/lib/lumi-licenses.functions';
 import { PRICE } from '@/lib/lumi-offer';
 
-export const Route = createFileRoute('/')({ component: Home });
+export const Route = createFileRoute('/')({
+  loader: ({ context }) =>
+    context.viewer ? getHeroTrialOffer().catch(() => false) : false,
+  component: Home,
+});
+
+const features = [
+  {
+    icon: CloudSun,
+    title: 'At a glance',
+    copy: 'Check the time and weather without leaving your window.',
+  },
+  {
+    icon: Music2,
+    title: 'Now playing',
+    copy: 'See what’s playing and reach your controls in one click.',
+  },
+  {
+    icon: Activity,
+    title: 'Usage in view',
+    copy: 'See what’s left in your 5-hour and weekly AI windows.',
+  },
+];
 
 const questions = [
   [
@@ -36,6 +68,9 @@ const questions = [
 
 function Home() {
   const { viewer } = Route.useRouteContext();
+  const trialOffer = Route.useLoaderData();
+  const showTrial = viewer && trialOffer;
+  const heroLabel = `${PRICE} lifetime`;
   const trial = (variant: 'default' | 'outline' = 'default') =>
     viewer ? (
       <Link
@@ -58,7 +93,15 @@ function Home() {
   return (
     <LumiFrame>
       <main>
-        <section className="mx-auto max-w-[1168px] px-5 pt-16 text-center sm:px-6 sm:pt-[108px]">
+        <section className="lumi-hero mx-auto max-w-[1168px] px-5 pt-9 pb-16 text-center sm:px-6 sm:pt-14 sm:pb-24">
+          <div
+            className="lumi-mascot mx-auto mb-10 sm:mb-12"
+            role="img"
+            aria-label="Lumi, a little blue-eyed island mascot"
+          >
+            <span className="lumi-mascot-eye" />
+            <span className="lumi-mascot-eye" />
+          </div>
           <Reveal>
             <h1 className="font-heading text-lumi-hero leading-[0.98] font-bold tracking-[-0.075em] text-balance">
               A Dynamic Island
@@ -71,31 +114,53 @@ function Home() {
             </p>
           </Reveal>
           <Reveal delay={160}>
-            <div className="mx-auto mt-8 grid max-w-72 items-stretch gap-3 sm:flex sm:max-w-none sm:items-center sm:justify-center">
-              {trial()}
-              <LumiCheckoutButton variant="outline" short />
+            <div className="mx-auto mt-10 flex min-h-16 items-end justify-center">
+              {showTrial ? (
+                <Link
+                  to="/licenses"
+                  preload={false}
+                  aria-label="free 3 day trial"
+                  className={cn(buttonVariants({ size: 'xl' }), 'relative')}
+                >
+                  <span className="lumi-offer-note" aria-hidden="true">
+                    free 3 day trial
+                  </span>
+                  <span className="lumi-offer-price" aria-hidden="true">
+                    {heroLabel}
+                  </span>
+                </Link>
+              ) : (
+                <LumiCheckoutButton label={heroLabel} />
+              )}
             </div>
           </Reveal>
-          <figure className="mt-11 sm:mt-14">
-            <div className="relative overflow-hidden rounded-lumi-panel border border-input">
-              <img
-                src="/images/lumi-island-concept.webp"
-                alt="Concept art of a slim dark island along the top of a blue Windows-inspired desktop"
-                width={1536}
-                height={864}
-                fetchPriority="high"
-                className="h-[240px] w-full object-cover object-top sm:h-[420px]"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-linear-to-t from-background/85 via-background/0 to-background/0"
-              />
-            </div>
-            <figcaption className="mt-3 text-right text-xs text-muted-foreground">
-              Lumi concept illustration
-            </figcaption>
-          </figure>
         </section>
+
+        <section
+          className="mx-auto max-w-[1168px] px-5 pb-16 sm:px-6 sm:pb-24"
+          aria-labelledby="features-title"
+        >
+          <h2
+            id="features-title"
+            className="font-heading text-lumi-section leading-none font-semibold tracking-[-0.065em]"
+          >
+            A little room for what matters
+          </h2>
+          <div className="mt-8 grid items-stretch gap-4 sm:grid-cols-3 sm:gap-6">
+            {features.map(({ icon: Icon, title, copy }) => (
+              <article
+                key={title}
+                className="rounded-lumi-panel border bg-card p-6 sm:p-8"
+              >
+                <Icon className="size-6 text-lumi-blue" aria-hidden="true" />
+                <h3 className="mt-7 text-lg font-semibold">{title}</h3>
+                <p className="mt-2 max-w-64 text-muted-foreground">{copy}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <LumiDesktopStory />
 
         <section
           id="pricing"

@@ -4,7 +4,7 @@ import { Buffer } from 'node:buffer';
 import { licenses, paymentOrders } from '@/db/schema';
 import { env } from '@/env';
 import { trackServer } from '@/lib/analytics.server';
-import { requireUser } from '@/lib/auth.server';
+import { currentUser, requireUser } from '@/lib/auth.server';
 import { checkoutResult, startCheckout } from '@/lib/billing.server';
 import { db } from '@/lib/db.server';
 import {
@@ -79,6 +79,19 @@ async function findOrder(userId: string, status: Order['status']) {
     )
     .orderBy(desc(paymentOrders.createdAt));
   return orders.find(isLumiOrder);
+}
+
+export async function viewerHasTrialOffer() {
+  const user = await currentUser();
+  if (!user) return false;
+  const [trial, paid] = await Promise.all([
+    db().query.licenses.findFirst({
+      columns: { expiresAt: true },
+      where: and(eq(licenses.userId, user.id), eq(licenses.kind, 'trial')),
+    }),
+    findOrder(user.id, 'paid'),
+  ]);
+  return !paid && (!trial || (trial.expiresAt?.getTime() ?? 0) > Date.now());
 }
 
 async function issuePremium(order: Order, userId: string) {
