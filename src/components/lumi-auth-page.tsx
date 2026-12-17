@@ -24,7 +24,7 @@ export function LumiAuthPage({
             height={768}
             className="absolute inset-0 size-full object-cover"
           />
-          <figcaption className="absolute right-4 bottom-4 rounded-full bg-background/80 px-3 py-1.5 text-xs text-foreground">
+          <figcaption className="absolute right-4 bottom-4 rounded-(--button-radius) bg-background/80 px-3 py-1.5 text-xs text-foreground">
             Lumi brand artwork
           </figcaption>
         </figure>

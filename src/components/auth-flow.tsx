@@ -226,7 +226,7 @@ export function AuthFlow({
   const signingIn = step === 'sign-in' || step === 'sign-up';
   const choosingMethod = signingIn && !emailOpen;
   const usedBadge = (
-    <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+    <span className="rounded-(--button-radius) bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
       Last used
     </span>
   );

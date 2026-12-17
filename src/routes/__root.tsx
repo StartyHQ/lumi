@@ -6,6 +6,7 @@ import {
   Scripts,
   ScriptOnce,
 } from '@tanstack/react-router';
+import { MotionConfig } from 'motion/react';
 import { useEffect, type ReactNode } from 'react';
 import { PrivacyBanner } from '@/components/privacy-choices';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -101,11 +102,13 @@ function RootLayout() {
   useViewerCheck();
 
   return (
-    <TooltipProvider>
-      <Toaster>
-        <Outlet />
-        <PrivacyBanner />
-      </Toaster>
-    </TooltipProvider>
+    <MotionConfig reducedMotion="user">
+      <TooltipProvider>
+        <Toaster>
+          <Outlet />
+          <PrivacyBanner />
+        </Toaster>
+      </TooltipProvider>
+    </MotionConfig>
   );
 }

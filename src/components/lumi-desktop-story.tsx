@@ -8,13 +8,14 @@ import {
   SkipBack,
   SkipForward,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { Button } from '@/components/ui/button';
 
 const chapters = ['Dashboard', 'AI Usage', 'Focus', 'Notifications'] as const;
-const stepLength = 0.64;
-const dashboardStart = 0.52;
+const stepLength = 0.74;
+const dashboardStart = 0.6;
 const scrollQuery =
   '(prefers-reduced-motion: no-preference) and (min-height: 570px)';
 
@@ -214,6 +215,7 @@ export function LumiDesktopStory() {
   const [chapter, setChapter] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [visible, setVisible] = useState(false);
+  const reducedMotion = useReducedMotion();
   const scrollEnabled = useSyncExternalStore(
     subscribeToScrollPreference,
     () => window.matchMedia(scrollQuery).matches,
@@ -239,11 +241,12 @@ export function LumiDesktopStory() {
       frame = 0;
       const height = pane.clientHeight || 1;
       const distance = -el.getBoundingClientRect().top / height;
-      const grow = Math.max(0, Math.min(1, (distance + 0.12) / 0.52));
-      const open = Math.max(0, Math.min(1, (distance - 0.35) / 0.17));
+      const grow = Math.max(0, Math.min(1, (distance + 0.12) / 0.67));
+      const open = Math.max(0, Math.min(1, (distance - 0.28) / 0.32));
+      const easedOpen = open * open * (3 - 2 * open);
       pane.style.setProperty('--desktop-inset', String(1 - grow));
-      pane.style.setProperty('--island-inset', String(1 - open));
-      setExpanded(open >= 0.95);
+      pane.style.setProperty('--island-open', String(easedOpen));
+      setExpanded(open >= 0.85);
       setChapter(
         Math.min(
           chapters.length - 1,
@@ -262,7 +265,7 @@ export function LumiDesktopStory() {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       pane.style.removeProperty('--desktop-inset');
-      pane.style.removeProperty('--island-inset');
+      pane.style.removeProperty('--island-open');
     };
   }, [scrollEnabled]);
 
@@ -280,6 +283,22 @@ export function LumiDesktopStory() {
       });
     }
   }
+
+  const dockOpen = !scrollEnabled || expanded;
+  const screen = (index: number) => ({
+    className: 'col-start-1 row-start-1 min-w-0',
+    inert: !dockOpen || chapter !== index,
+    initial: false as const,
+    animate: {
+      opacity: chapter === index ? 1 : 0,
+      y: reducedMotion || chapter === index ? 0 : 7,
+    },
+    transition: {
+      duration: reducedMotion ? 0 : chapter === index ? 0.52 : 0.17,
+      ease: [0.22, 0.8, 0.22, 1] as const,
+      delay: reducedMotion || chapter !== index ? 0 : 0.09,
+    },
+  });
 
   return (
     <section aria-labelledby="desktop-title">
@@ -300,11 +319,7 @@ export function LumiDesktopStory() {
         className="lumi-desktop-track"
         data-scroll={scrollEnabled}
       >
-        <div
-          ref={stage}
-          className="lumi-desktop-stage"
-          data-open={!scrollEnabled || expanded}
-        >
+        <div ref={stage} className="lumi-desktop-stage">
           <div className="lumi-wallpaper">
             <img
               src="/images/lumi-bloom.webp"
@@ -324,15 +339,9 @@ export function LumiDesktopStory() {
                 <span className="lumi-dock-eye" />
                 <span className="lumi-dock-eye" />
               </div>
-              <div className="lumi-dock-content px-4 pt-10 pb-4 sm:px-6 sm:pt-12 sm:pb-6">
-                <h3
-                  key={chapter}
-                  className="mb-3 text-base font-semibold motion-safe:animate-change sm:mb-4"
-                  id="lumi-current-chapter"
-                >
-                  {chapters[chapter]}
-                </h3>
-                <div hidden={chapter !== 0}>
+              <div className="lumi-dock-content grid px-4 pt-10 pb-4 sm:px-6 sm:pt-12 sm:pb-6">
+                <motion.div {...screen(0)}>
+                  <ScreenTitle index={0} />
                   <div className="mb-4 grid grid-cols-2 items-center gap-3 border-b pb-3 sm:mb-5 sm:pb-4">
                     <LocalClock />
                     <div className="flex items-center justify-end gap-2 text-right sm:gap-3">
@@ -348,14 +357,14 @@ export function LumiDesktopStory() {
                       </div>
                     </div>
                   </div>
-                  <SilentPlayer
-                    active={
-                      visible && chapter === 0 && (!scrollEnabled || expanded)
-                    }
-                  />
-                </div>
-                {chapter === 1 && <Usage />}
-                {chapter === 2 && (
+                  <SilentPlayer active={visible && chapter === 0 && dockOpen} />
+                </motion.div>
+                <motion.div {...screen(1)}>
+                  <ScreenTitle index={1} />
+                  <Usage />
+                </motion.div>
+                <motion.div {...screen(2)}>
+                  <ScreenTitle index={2} />
                   <div className="grid justify-items-start gap-3">
                     <Focus
                       className="size-6 text-lumi-blue"
@@ -368,8 +377,9 @@ export function LumiDesktopStory() {
                       A focus session, right at the top of your screen.
                     </p>
                   </div>
-                )}
-                {chapter === 3 && (
+                </motion.div>
+                <motion.div {...screen(3)}>
+                  <ScreenTitle index={3} />
                   <div className="grid gap-3">
                     <div className="flex items-center gap-3 border-b pb-3">
                       <Bell
@@ -387,7 +397,7 @@ export function LumiDesktopStory() {
                       Example notification
                     </p>
                   </div>
-                )}
+                </motion.div>
               </div>
             </div>
           </div>
@@ -413,5 +423,11 @@ export function LumiDesktopStory() {
         Scott Joplin sheet-music covers.
       </p>
     </section>
+  );
+}
+
+function ScreenTitle({ index }: { index: number }) {
+  return (
+    <h3 className="mb-3 text-base font-semibold sm:mb-4">{chapters[index]}</h3>
   );
 }

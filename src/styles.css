@@ -1,5 +1,5 @@
-/* Hallmark · reference: Nusa Labs · modern-minimal · shape: centered stage · signature: a waking mascot and a pinned Windows island · job: try and buy */
-/* Critique: keep the offer above the fold and give the desktop room to take over the viewport. */
+/* Hallmark · reference: Nusa Labs, GodotHub pixel texture · modern-minimal · shape: centered stage · signature: a waking mascot over blue dither and a pinned Windows island · job: try and buy */
+/* Critique: dim the texture under the offer; keep the desktop island anchored while the screens change. */
 @import 'tailwindcss' source('.');
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
@@ -72,52 +72,57 @@
 }
 
 :root {
-  --background: #050608;
-  --foreground: #f5f5f7;
-  --card: #101116;
-  --card-foreground: #f5f5f7;
-  --popover: #101116;
-  --popover-foreground: #f5f5f7;
+  --background: #050608; /* Retains Lumi’s near-black canvas; only the dither follows GodotHub. */
+  --foreground: #f5f5f7; /* Lumi’s light text on its existing dark canvas. */
+  --card: #101116; /* Lumi’s existing dark panel surface. */
+  --card-foreground: #f5f5f7; /* Lumi’s light text on dark panels. */
+  --popover: #101116; /* Matches Lumi’s dark panel surface. */
+  --popover-foreground: #f5f5f7; /* Light text on Lumi’s dark menus. */
   --primary: #78beff; /* Windows-blue primary action requested for Lumi. */
-  --primary-foreground: #050608;
+  --primary-foreground: #050608; /* Lumi’s dark ink on its Windows-blue action. */
   --secondary: #191a1b; /* Reference fill composited against the dark canvas for contrast checks. */
-  --secondary-foreground: #f5f5f7;
+  --secondary-foreground: #f5f5f7; /* Light ink on Lumi’s secondary controls. */
   --muted: #16171d;
-  --muted-foreground: #f5f5f7a3;
+  --muted-foreground: #f5f5f7a3; /* Keeps Lumi’s supporting text readable on dark surfaces. */
   --accent: #262729; /* Reference hover fill composited against the dark canvas. */
-  --accent-foreground: #7fb2ff;
+  --accent-foreground: #7fb2ff; /* Lumi’s Windows-blue accent text. */
   --destructive: #ff9c9c; /* Readable errors on the dark canvas. */
   --border: #ffffff14;
   --input: #ffffff29; /* More visible field and outline boundaries. */
-  --ring: #f5f5f7;
+  --ring: #f5f5f7; /* Light focus indicator on Lumi’s dark controls. */
   --lumi-blue: #7fb2ff; /* Brand mark, links and license status. */
-  --lumi-panel-radius: 30px; /* Desktop artwork and pricing panels. */
+  --lumi-panel-radius: calc(
+    var(--radius) * 2.5
+  ); /* Large artwork, island, pricing and license panels. */
   --lumi-mascot-radius: 4rem; /* Soft capsule silhouette of the island mascot. */
   --lumi-ink: #080b13; /* Mascot face and the expanded island. */
   --lumi-halo: #2459c040; /* Soft light immediately behind the mascot. */
   --lumi-eye: #c9e9ff; /* The mascot’s illuminated eyes. */
   --lumi-eye-halo: #4d9cff8c; /* The eyes’ small blue glow. */
+  --lumi-dither: #5389e7; /* GodotHub-inspired blue pixel texture and pointer trail on Lumi’s dark hero. */
   --lumi-trial-note: #ff9c9c; /* Handwritten trial message on the dark canvas. */
   --lumi-trial-strike: #a31930; /* Red stroke across the price on the blue button. */
   --lumi-hand:
     'Caveat Variable', cursive; /* Handwriting used only for the trial message. */
   --lumi-eye-duration: 1.05s; /* A single slow wake-up in the hero. */
   --lumi-record-duration: 18s; /* Rotating sleeve in the silent music demo. */
+  --lumi-strike-duration: 0.72s; /* Drawing the free-trial price strike. */
+  --lumi-press-duration: 0.18s; /* Feedback for hovering and pressing a button. */
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 11px;
-  --button-radius: 27px; /* Corners of action buttons. */
-  --sidebar: #050608;
-  --sidebar-foreground: #f5f5f7;
+  --radius: 12px; /* Shared base for grouped controls and nested surfaces. */
+  --button-radius: 999px; /* Pill silhouette for standalone action buttons and email fields. */
+  --sidebar: #050608; /* Matches Lumi’s dark canvas. */
+  --sidebar-foreground: #f5f5f7; /* Matches Lumi’s light text. */
   --sidebar-primary: #78beff; /* Matches Lumi’s requested primary blue. */
-  --sidebar-primary-foreground: #050608;
+  --sidebar-primary-foreground: #050608; /* Matches Lumi’s dark action label. */
   --sidebar-accent: #262729; /* Solid equivalent of the reference's translucent active row. */
-  --sidebar-accent-foreground: #7fb2ff;
+  --sidebar-accent-foreground: #7fb2ff; /* Matches Lumi’s Windows-blue accents. */
   --sidebar-border: #ffffff14;
-  --sidebar-ring: #f5f5f7;
+  --sidebar-ring: #f5f5f7; /* Matches Lumi’s light focus indicator. */
   --reveal-duration: 0.9s; /* How long a section takes to arrive */
   --reveal-distance: 1rem; /* How far a section rises as it arrives */
   --ease-reveal: cubic-bezier(
@@ -332,13 +337,52 @@
   }
 }
 
+@keyframes lumi-strike-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes lumi-strike-settle {
+  0% {
+    transform: rotate(-14deg);
+  }
+  65% {
+    transform: rotate(-5deg);
+  }
+}
+
 @layer base {
   .lumi-hero {
+    position: relative;
+    isolation: isolate;
     background: radial-gradient(
       ellipse 22rem 13rem at 50% 5rem,
       var(--lumi-halo),
       transparent 100%
     );
+  }
+
+  .lumi-hero::before,
+  .lumi-dither {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .lumi-hero:not(:has(.lumi-dither[data-ready]))::before {
+    background: radial-gradient(
+        circle at 1px 1px,
+        var(--lumi-dither) 1px,
+        transparent 1.4px
+      )
+      0 0 / 6px 6px;
+    opacity: 0.24;
+    mask-image: radial-gradient(ellipse at 50% 42%, transparent 16%, black 78%);
+    content: '';
   }
 
   .lumi-mascot {
@@ -382,14 +426,20 @@
     position: relative;
   }
 
-  .lumi-offer-price::after {
+  .lumi-trial-wave {
     position: absolute;
-    inset: 52% -0.25rem auto;
-    height: 2px;
-    border-radius: var(--radius);
-    background: var(--lumi-trial-strike);
-    content: '';
+    inset: 0;
+    overflow: visible;
+    fill: none;
+    stroke: var(--lumi-trial-strike);
+    stroke-width: 2.45;
+    stroke-linecap: round;
     transform: rotate(-8deg);
+  }
+
+  .lumi-trial-wave path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
   }
 
   .lumi-desktop-stage {
@@ -425,6 +475,20 @@
     border: 1px solid var(--input);
     border-radius: var(--lumi-panel-radius);
     background: var(--lumi-ink);
+    content: '';
+  }
+
+  .lumi-dock-shell::after {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    width: 8.5rem;
+    height: 2.25rem;
+    margin-inline: auto;
+    border: 1px solid var(--input);
+    border-radius: var(--button-radius);
+    background: var(--lumi-ink);
+    opacity: 0;
     content: '';
   }
 
@@ -485,11 +549,21 @@
     .lumi-record[data-spinning='true'] {
       animation-play-state: running;
     }
+
+    .lumi-trial-wave {
+      animation: lumi-strike-settle var(--lumi-strike-duration)
+        var(--ease-reveal) 0.23s both;
+    }
+
+    .lumi-trial-wave path {
+      animation: lumi-strike-draw var(--lumi-strike-duration) var(--ease-reveal)
+        0.23s both;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) and (min-height: 570px) {
     .lumi-desktop-track[data-scroll='true'] {
-      min-height: 402svh;
+      min-height: 442svh;
     }
 
     [data-scroll='true'] > .lumi-desktop-stage {
@@ -508,27 +582,20 @@
     }
 
     [data-scroll='true'] .lumi-dock {
-      transform: translateY(calc(12svh * var(--desktop-inset, 1)));
+      inset-block-start: calc(12svh + 0.9rem);
     }
 
-    [data-scroll='true'] .lumi-dock-shell::before {
-      clip-path: inset(
-        0 calc((50% - 4.25rem) * var(--island-inset, 1))
-          calc((100% - 2.25rem) * var(--island-inset, 1)) round
-          var(--lumi-panel-radius)
-      );
-    }
-
+    [data-scroll='true'] .lumi-dock-shell::before,
     [data-scroll='true'] .lumi-dock-content {
-      opacity: calc(1 - var(--island-inset, 1));
+      opacity: var(--island-open, 0);
     }
 
-    [data-scroll='true'] [data-open='false'] .lumi-dock-content {
-      visibility: hidden;
+    [data-scroll='true'] .lumi-dock-shell::after {
+      opacity: calc(1 - var(--island-open, 0));
     }
 
     [data-scroll='true'] .lumi-story-nav {
-      transform: translate(-50%, calc(-12svh * var(--desktop-inset, 1)));
+      inset-block-end: calc(12svh + 1.25rem);
     }
   }
 }
@@ -565,6 +632,22 @@
   button:not(:disabled):active {
     text-decoration-color: var(--primary);
     filter: brightness(0.9);
+  }
+  :where(button, .lumi-button):not(:focus-visible) {
+    transition:
+      background-color var(--lumi-press-duration) var(--ease-reveal),
+      color var(--lumi-press-duration) var(--ease-reveal),
+      filter var(--lumi-press-duration) var(--ease-reveal),
+      translate var(--lumi-press-duration) var(--ease-reveal);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(button, .lumi-button):not(
+        :disabled,
+        [aria-disabled='true'],
+        [aria-haspopup]
+      ):active {
+      translate: 0 1px;
+    }
   }
   button:not(:disabled),
   [role='button']:not(:disabled) {

@@ -97,7 +97,7 @@ export async function viewerHasTrialOffer() {
     }),
     findOrder(user.id, 'paid'),
   ]);
-  return !paid && (!trial || details(trial).active);
+  return !paid && !trial;
 }
 
 async function issuePremium(order: Order, userId: string) {

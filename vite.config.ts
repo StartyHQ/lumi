@@ -56,6 +56,7 @@ const PREBUNDLED = [
   'date-fns',
   '@date-fns/tz',
   'streamdown',
+  'motion/react',
 ];
 
 export default defineConfig(({ command, mode, isPreview }) => {

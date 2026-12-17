@@ -11,6 +11,7 @@ import {
 
 import { LumiCheckoutButton } from '@/components/lumi-checkout-button';
 import { LumiDesktopStory } from '@/components/lumi-desktop-story';
+import { LumiDither } from '@/components/lumi-dither';
 import { LumiFrame } from '@/components/lumi-frame';
 import { Reveal } from '@/components/reveal';
 import {
@@ -106,7 +107,8 @@ function Home() {
   return (
     <LumiFrame>
       <main>
-        <section className="lumi-hero mx-auto max-w-[1168px] px-5 pt-9 pb-16 text-center sm:px-6 sm:pt-14 sm:pb-24">
+        <section className="lumi-hero px-5 pt-9 pb-16 text-center sm:px-6 sm:pt-14 sm:pb-24">
+          <LumiDither />
           <div
             className="lumi-mascot mx-auto mb-10 sm:mb-12"
             role="img"
@@ -116,7 +118,7 @@ function Home() {
             <span className="lumi-mascot-eye" />
           </div>
           <Reveal>
-            <h1 className="font-heading text-lumi-hero leading-[0.98] font-bold tracking-[-0.075em] text-balance">
+            <h1 className="mx-auto max-w-[1168px] font-heading text-lumi-hero leading-[0.98] font-bold tracking-[-0.075em] text-balance">
               A Dynamic Island
               <br className="hidden sm:block" /> for Windows
             </h1>
@@ -144,6 +146,17 @@ function Home() {
                   </span>
                   <span className="lumi-offer-price" aria-hidden="true">
                     {heroLabel}
+                    <svg
+                      className="lumi-trial-wave size-full"
+                      viewBox="0 0 144 22"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <path
+                        d="M2 14 C8 14 9 6 16 6 S24 16 32 16 S40 6 48 6 S56 16 64 16 S72 6 80 6 S88 16 96 16 S104 6 112 6 S120 16 128 16 S136 7 142 7"
+                        pathLength="1"
+                      />
+                    </svg>
                   </span>
                 </Button>
               ) : (
